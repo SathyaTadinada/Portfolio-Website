@@ -4,7 +4,7 @@ import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { Archive, ArrowLeft, ArrowUp, BookOpen, FileText, Globe, Mic2, SquarePlay } from 'lucide-react'
+import { Archive, ArrowLeft, ArrowUp, BookOpen, FileText, Gamepad2, Globe, Mic2, Music2, SquarePlay } from 'lucide-react'
 
 import { AppContext } from '@/app/providers'
 import { Comments } from '@/components/Comments'
@@ -285,6 +285,18 @@ const referenceTypeConfig: Record<
       'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
     Icon: Mic2,
     label: 'talk',
+  },
+  game: {
+    badgeClass:
+      'bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400',
+    Icon: Gamepad2,
+    label: 'game',
+  },
+  music: {
+    badgeClass:
+      'bg-fuchsia-100 text-fuchsia-600 dark:bg-fuchsia-500/20 dark:text-fuchsia-400',
+    Icon: Music2,
+    label: 'music',
   },
 }
 

@@ -3,7 +3,7 @@ import path from 'path'
 
 import { type ArticleSeriesRef } from '@/lib/series'
 
-export type ArticleReferenceType = 'online' | 'paper' | 'book' | 'video' | 'talk'
+export type ArticleReferenceType = 'online' | 'paper' | 'book' | 'video' | 'talk' | 'game' | 'music'
 
 /**
  * A single entry in a post's references section.
