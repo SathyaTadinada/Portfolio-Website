@@ -18,6 +18,7 @@ import {
 import {
   GraduationCap,
   BriefcaseIcon as Briefcase,
+  ChevronDown,
   ChevronRight,
   DownloadIcon,
 } from 'lucide-react'
@@ -414,6 +415,13 @@ export default async function Home() {
           </div>
         </div>
       </Container>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[calc(100svh-3rem)] left-1/2 z-20 hidden -translate-x-1/2 text-zinc-400 sm:block dark:text-zinc-500"
+        style={{ opacity: 'var(--home-scroll-hint-opacity, 1)' }}
+      >
+        <ChevronDown className="h-5 w-5" />
+      </div>
       <Photos />
       <Container className="mt-24 md:mt-28">
         <div className="mx-auto grid max-w-xl grid-cols-1 gap-y-20 lg:max-w-none lg:grid-cols-2">
