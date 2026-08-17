@@ -3,6 +3,7 @@ import Image from 'next/image'
 import portraitImage from '@/images/portrait.jpg'
 
 import { Container } from '@/components/Container'
+import { education } from '@/data/education'
 import { experiences } from '@/data/experience'
 import {
   JavaIcon,
@@ -20,8 +21,14 @@ import {
   SQLIcon,
   SwiftIcon,
   DockerIcon,
+  SQLServerIcon,
   ReactIcon,
   GitHubIcon,
+  WebSocketsIcon,
+  NodeJSIcon,
+  TFSIcon,
+  SpringBootIcon,
+  MAUIIcon,
 } from '@/components/CodingIcons'
 
 import {
@@ -136,19 +143,167 @@ function QuickNavChips() {
   )
 }
 
-function TextBadge({ text }: { text: string }) {
-  return (
-    <div className="flex h-6 w-6 flex-none items-center justify-center rounded-md bg-zinc-200 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700/50 dark:text-zinc-200">
-      {text}
-    </div>
-  )
-}
-
 function Pill({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center rounded-lg bg-zinc-100 px-3 py-1 text-sm text-zinc-700 ring-1 ring-zinc-200 ring-inset dark:bg-zinc-900/40 dark:text-zinc-200 dark:ring-white/10">
       {children}
     </span>
+  )
+}
+
+type SkillIcon = React.ComponentType<{ className?: string }>
+
+const languageSkills: Array<{ label: string; Icon: SkillIcon }> = [
+  { label: 'Java', Icon: JavaIcon },
+  { label: 'Python', Icon: PythonIcon },
+  { label: 'Rust', Icon: RustIcon },
+  { label: 'C', Icon: CIcon },
+  { label: 'C++', Icon: CPlusPlusIcon },
+  { label: 'C#', Icon: CSharpIcon },
+  { label: 'JavaScript', Icon: JavaScriptIcon },
+  { label: 'TypeScript', Icon: TypeScriptIcon },
+  { label: 'SQL', Icon: SQLIcon },
+  { label: 'R', Icon: RIcon },
+  { label: 'Swift', Icon: SwiftIcon },
+]
+
+const frameworkSkills: Array<{ label: string; Icon?: SkillIcon }> = [
+  { label: 'Next.js', Icon: NextJSIcon },
+  { label: 'React', Icon: ReactIcon },
+  { label: 'PyTorch', Icon: PyTorchIcon },
+  { label: 'Flutter', Icon: FlutterIcon },
+  { label: 'Node.js', Icon: NodeJSIcon },
+  { label: 'Spring Boot', Icon: SpringBootIcon },
+  { label: '.NET MAUI', Icon: MAUIIcon },
+  { label: 'ASP.NET Core' },
+  { label: 'OpenGL' },
+]
+
+const toolSkills: Array<{ label: string; Icon?: SkillIcon }> = [
+  { label: 'GitHub', Icon: GitHubIcon },
+  { label: 'Docker', Icon: DockerIcon },
+  { label: 'SQL Server', Icon: SQLServerIcon },
+  { label: 'TFS', Icon: TFSIcon },
+  { label: 'WebSockets', Icon: WebSocketsIcon },
+]
+
+const aboutProjects = [
+  {
+    title: 'FreezeTag: Self-Hosted Image Tagging Platform',
+    meta: 'Go, Next.js, TypeScript, Python, REST APIs · Aug. 2025 – Present',
+    bullets: [
+      'Designed and implemented a full-stack image management platform with a Go (Gin) backend and Next.js frontend.',
+      'Built RESTful APIs for image metadata extraction, tagging, and search with typed Result/Option abstractions.',
+      'Implemented a modular architecture for automated tagging (Python-based vision model integration) and third-party plugins.',
+      'Developed tag-based search and filtering UI with caching to reduce redundant API calls and improve perceived load time.',
+    ],
+  },
+  {
+    title: 'Deferred Rendering Engine',
+    meta: 'C++, OpenGL, FreeGLUT · Mar. 2025 – Apr. 2025',
+    bullets: [
+      'Built a deferred rendering pipeline with geometry and lighting passes, multiple render targets, and physically based shading.',
+      'Implemented light volume rendering supporting 128 dynamic lights and optimized fragment shading for high-density scenes.',
+    ],
+  },
+  {
+    title: 'Custom Memory Allocator',
+    meta: 'C, Makefile · Oct. 2024 – Nov. 2024',
+    bullets: [
+      'Implemented a malloc-style memory allocator with free lists, block splitting/coalescing, and alignment guarantees, validating behavior under fragmentation stress tests.',
+    ],
+  },
+]
+
+const activities = [
+  {
+    title: 'Co-Founder, President · Software Development Club',
+    meta: 'May 2023 – Present · Salt Lake City, UT',
+    bullets: [
+      'Coordinated a month-long online hackathon and portfolio website competition achieving 90%+ member participation.',
+      'Increased active member participation by 60% through strategic partnerships and high-impact events.',
+      'Organized workshops, guest speaker events, and educational activities to support member skill development.',
+    ],
+  },
+]
+
+const funFacts = [
+  'I compose music and play badminton in my free time.',
+  'I enjoy watching TV shows and movies.',
+  'I love traveling!',
+]
+
+function DetailEntries({
+  entries,
+}: {
+  entries: Array<{ title: string; meta: string; bullets: string[] }>
+}) {
+  return (
+    <div className="mt-8 space-y-10 text-zinc-600 dark:text-zinc-400">
+      {entries.map((entry) => (
+        <div key={entry.title}>
+          <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+            {entry.title}
+          </h3>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            {entry.meta}
+          </p>
+          <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
+            {entry.bullets.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function LanguageSkills() {
+  return (
+    <div className="mt-8">
+      <h3 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
+        Languages
+      </h3>
+      <div className="mt-4 grid grid-cols-2 gap-4 text-zinc-700 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 dark:text-zinc-300">
+        {languageSkills.map(({ label, Icon }) => (
+          <div key={label} className="flex min-w-0 items-center space-x-3">
+            <Icon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
+            <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
+              {label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function SkillPills({
+  title,
+  skills,
+}: {
+  title: string
+  skills: Array<{ label: string; Icon?: SkillIcon }>
+}) {
+  return (
+    <div className="mt-10">
+      <h3 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
+        {title}
+      </h3>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {skills.map(({ label, Icon }) => (
+          <Pill key={label}>
+            {Icon && (
+              <span className="mr-2">
+                <Icon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
+              </span>
+            )}
+            {label}
+          </Pill>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -158,462 +313,257 @@ export const metadata: Metadata = {
     'I’m Sathya Tadinada, a Computer Science master’s student at the University of Utah building reliable software systems grounded in rigorous engineering.',
 }
 
+function AboutHero() {
+  return (
+    <div className="grid grid-cols-1 gap-y-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-y-12">
+      <div className="lg:pl-20">
+        <div className="max-w-xs px-2.5 lg:max-w-none">
+          <Image
+            src={portraitImage}
+            alt="Sathya Tadinada Portrait"
+            sizes="(min-width: 1024px) 32rem, 20rem"
+            className="aspect-square rotate-3 rounded-2xl bg-zinc-100 object-cover dark:bg-zinc-800"
+          />
+        </div>
+        <QuickNavChips />
+      </div>
+
+      {/* Intro */}
+      <div className="lg:order-first lg:row-span-2">
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 sm:text-5xl dark:text-zinc-100">
+          I’m Sathya Tadinada.
+        </h1>
+        <div className="mt-6 space-y-7 text-base text-zinc-600 dark:text-zinc-400">
+          <p>
+            I’m an Honors Computer Science and Applied Mathematics student at
+            the University of Utah, and I love working at the intersection of
+            rigorous theory and practical systems.
+          </p>
+          <p>
+            My journey in computer science started back in middle school, when I
+            first interacted with computers and realized their potential as a
+            vessel for creativity and problem-solving. I was especially drawn to
+            software development because it let me build tools to solve problems
+            I ran into day to day.
+          </p>
+          <p>
+            In high school and college, I was introduced to theoretical computer
+            science and the mathematical underpinnings of computation, which
+            further solidified my interest in the field. I became fascinated by
+            using computation to tackle complex problems and build technology
+            that can leave a positive impact, and I’ve been seeking
+            opportunities that blend mathematics, theory, and practical software
+            engineering.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ExperienceSection() {
+  return (
+    <section
+      id="experience"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <BriefcaseIcon className="h-7 w-7 text-blue-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Experience
+        </h2>
+      </div>
+
+      <div className="mt-8 text-zinc-600 dark:text-zinc-400">
+        {aboutExperiences.map((experience, experienceIndex) => (
+          <div key={experience.id}>
+            <div className="max-w-4xl">
+              <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+                {experience.title} · {experience.organization}
+              </h3>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                <time dateTime={experience.start.dateTime}>
+                  {experience.start.label}
+                </time>{' '}
+                –{' '}
+                <time dateTime={experience.end.dateTime}>
+                  {experience.end.label}
+                </time>{' '}
+                · {experience.location}
+              </p>
+              {experience.bullets && (
+                <ul className="mt-3 list-outside list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
+                  {experience.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {experienceIndex < aboutExperiences.length - 1 && (
+              <div className="my-8 border-t border-dashed border-zinc-200 dark:border-zinc-700/50" />
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function EducationSection() {
+  return (
+    <section
+      id="education"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <AcademicCapIcon className="h-7 w-7 text-green-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Education
+        </h2>
+      </div>
+
+      <div className="mt-8 text-zinc-600 dark:text-zinc-400">
+        {education.map((entry, entryIndex) => (
+          <div key={entry.id}>
+            {entryIndex > 0 && (
+              <div className="my-10 border-t border-dashed border-zinc-200 dark:border-zinc-700/50" />
+            )}
+            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+              {entry.institution}
+            </h3>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              {entry.title}
+            </p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              <time dateTime={entry.start.dateTime}>{entry.start.label}</time> –{' '}
+              <time dateTime={entry.end.dateTime}>{entry.end.label}</time> ·{' '}
+              {entry.location}
+            </p>
+
+            {(entry.gpa || entry.honors || entry.minor || entry.courses) && (
+              <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10">
+                <div>
+                  <h4 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
+                    GPA &amp; Honors
+                  </h4>
+                  <p className="mt-2 text-sm leading-relaxed">
+                    {[entry.gpa && `GPA: ${entry.gpa}`, ...(entry.honors ?? [])]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  {entry.minor && (
+                    <p className="mt-2 text-sm leading-relaxed">
+                      Minor: {entry.minor}
+                    </p>
+                  )}
+                </div>
+
+                {entry.courses && (
+                  <div>
+                    <h4 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
+                      Courses
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed">
+                      {entry.courses.join(', ')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ProjectsSection() {
+  return (
+    <section
+      id="projects"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <CodeBracketIcon className="h-7 w-7 text-red-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Projects
+        </h2>
+      </div>
+
+      <DetailEntries entries={aboutProjects} />
+    </section>
+  )
+}
+
+function ActivitiesSection() {
+  return (
+    <section
+      id="activities"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <UsersIcon className="h-7 w-7 text-amber-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Activities
+        </h2>
+      </div>
+
+      <DetailEntries entries={activities} />
+    </section>
+  )
+}
+
+function SkillsSection() {
+  return (
+    <section
+      id="skills"
+      className="mt-16 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <WrenchIcon className="h-7 w-7 text-purple-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Skills
+        </h2>
+      </div>
+
+      <LanguageSkills />
+      <SkillPills title="Frameworks & Libraries" skills={frameworkSkills} />
+      <SkillPills title="Tools" skills={toolSkills} />
+    </section>
+  )
+}
+
+function FunFactsSection() {
+  return (
+    <section
+      id="fun"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+    >
+      <div className="flex items-center space-x-3">
+        <SparklesIcon className="h-7 w-7 text-pink-500" />
+        <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          Fun Facts
+        </h2>
+      </div>
+      <ul className="mt-6 list-inside list-disc space-y-2 text-base text-zinc-600 dark:text-zinc-400">
+        {funFacts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function About() {
   return (
     <Container className="mt-16 sm:mt-32">
-      <div className="grid grid-cols-1 gap-y-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-y-12">
-        <div className="lg:pl-20">
-          <div className="max-w-xs px-2.5 lg:max-w-none">
-            <Image
-              src={portraitImage}
-              alt="Sathya Tadinada Portrait"
-              sizes="(min-width: 1024px) 32rem, 20rem"
-              className="aspect-square rotate-3 rounded-2xl bg-zinc-100 object-cover dark:bg-zinc-800"
-            />
-          </div>
-          <QuickNavChips />
-        </div>
-
-        {/* Intro */}
-        <div className="lg:order-first lg:row-span-2">
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-800 sm:text-5xl dark:text-zinc-100">
-            I’m Sathya Tadinada.
-          </h1>
-          <div className="mt-6 space-y-7 text-base text-zinc-600 dark:text-zinc-400">
-            <p>
-              I’m an Honors Computer Science and Applied Mathematics student at
-              the University of Utah, and I love working at the intersection of
-              rigorous theory and practical systems.
-            </p>
-            <p>
-              My journey in computer science started back in middle school, when
-              I first interacted with computers and realized their potential as
-              a vessel for creativity and problem-solving. I was especially
-              drawn to software development because it let me build tools to
-              solve problems I ran into day to day.
-            </p>
-            <p>
-              In high school and college, I was introduced to theoretical
-              computer science and the mathematical underpinnings of
-              computation, which further solidified my interest in the field. I
-              became fascinated by using computation to tackle complex problems
-              and build technology that can leave a positive impact, and I’ve
-              been seeking opportunities that blend mathematics, theory, and
-              practical software engineering.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Experience Section */}
-      <section
-        id="experience"
-        className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <BriefcaseIcon className="h-7 w-7 text-blue-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Experience
-          </h2>
-        </div>
-
-        <div className="mt-8 text-zinc-600 dark:text-zinc-400">
-          {aboutExperiences.map((experience, experienceIndex) => (
-            <div key={experience.id}>
-              <div className="max-w-4xl">
-                <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-                  {experience.title} · {experience.organization}
-                </h3>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  <time dateTime={experience.start.dateTime}>
-                    {experience.start.label}
-                  </time>{' '}
-                  –{' '}
-                  <time dateTime={experience.end.dateTime}>
-                    {experience.end.label}
-                  </time>{' '}
-                  · {experience.location}
-                </p>
-                {experience.bullets && (
-                  <ul className="mt-3 list-outside list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
-                    {experience.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              {experienceIndex < aboutExperiences.length - 1 && (
-                <div className="my-8 border-t border-dashed border-zinc-200 dark:border-zinc-700/50" />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Education Section */}
-      <section
-        id="education"
-        className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <AcademicCapIcon className="h-7 w-7 text-green-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Education
-          </h2>
-        </div>
-
-        <div className="mt-8 space-y-10 text-zinc-600 dark:text-zinc-400">
-          {/* MS */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              University of Utah
-            </h3>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Master of Science in Computer Science
-            </p>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Aug. 2026 – May 2027 · Salt Lake City, UT
-            </p>
-          </div>
-
-          <div className="border-t border-dashed border-zinc-200 dark:border-zinc-700/50" />
-
-          {/* BS */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              University of Utah
-            </h3>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Honors Bachelor of Science in Computer Science · Bachelor of
-              Science in Applied Mathematics
-            </p>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Aug. 2022 – May 2026 · Salt Lake City, UT
-            </p>
-
-            <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10">
-              <div>
-                <h4 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
-                  GPA &amp; Honors
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed">
-                  GPA: 3.950 · Dean’s List
-                </p>
-                <p className="mt-2 text-sm leading-relaxed">
-                  Minor: Psychology
-                </p>
-              </div>
-
-              <div>
-                <h4 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
-                  Courses
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed">
-                  Discrete Mathematics, Linear Algebra, Computer Systems,
-                  Advanced Algorithms, Models of Computation
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section
-        id="projects"
-        className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <CodeBracketIcon className="h-7 w-7 text-red-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Projects
-          </h2>
-        </div>
-
-        <div className="mt-8 space-y-10 text-zinc-600 dark:text-zinc-400">
-          {/* FreezeTag */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              FreezeTag: Self-Hosted Image Tagging Platform
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Go, Next.js, TypeScript, Python, REST APIs · Aug. 2025 – Present
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Designed and implemented a full-stack image management platform
-                with a Go (Gin) backend and Next.js frontend.
-              </li>
-              <li>
-                Built RESTful APIs for image metadata extraction, tagging, and
-                search with typed Result/Option abstractions.
-              </li>
-              <li>
-                Implemented a modular architecture for automated tagging
-                (Python-based vision model integration) and third-party plugins.
-              </li>
-              <li>
-                Developed tag-based search and filtering UI with caching to
-                reduce redundant API calls and improve perceived load time.
-              </li>
-            </ul>
-          </div>
-
-          {/* Deferred Rendering */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              Deferred Rendering Engine
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              C++, OpenGL, FreeGLUT · Mar. 2025 – Apr. 2025
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Built a deferred rendering pipeline with geometry and lighting
-                passes, multiple render targets, and physically based shading.
-              </li>
-              <li>
-                Implemented light volume rendering supporting 128 dynamic lights
-                and optimized fragment shading for high-density scenes.
-              </li>
-            </ul>
-          </div>
-
-          {/* Allocator */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              Custom Memory Allocator
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              C, Makefile · Oct. 2024 – Nov. 2024
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Implemented a malloc-style memory allocator with free lists,
-                block splitting/coalescing, and alignment guarantees, validating
-                behavior under fragmentation stress tests.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Activities Section */}
-      <section
-        id="activities"
-        className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <UsersIcon className="h-7 w-7 text-amber-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Activities
-          </h2>
-        </div>
-
-        <div className="mt-8 text-zinc-600 dark:text-zinc-400">
-          <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-            Co-Founder, President · Software Development Club
-          </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            May 2023 – Present · Salt Lake City, UT
-          </p>
-          <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-            <li>
-              Coordinated a month-long online hackathon and portfolio website
-              competition achieving 90%+ member participation.
-            </li>
-            <li>
-              Increased active member participation by 60% through strategic
-              partnerships and high-impact events.
-            </li>
-            <li>
-              Organized workshops, guest speaker events, and educational
-              activities to support member skill development.
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section
-        id="skills"
-        className="mt-16 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <WrenchIcon className="h-7 w-7 text-purple-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Skills
-          </h2>
-        </div>
-
-        {/* Languages */}
-        <div className="mt-8">
-          <h3 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
-            Languages
-          </h3>
-
-          <div className="mt-4 grid grid-cols-2 gap-4 text-zinc-700 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 dark:text-zinc-300">
-            <div className="flex min-w-0 items-center space-x-3">
-              <JavaIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                Java
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <PythonIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                Python
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <RustIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                Rust
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <CIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                C
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <CPlusPlusIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                C++
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <CSharpIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                C#
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <JavaScriptIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                JavaScript
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <TypeScriptIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                TypeScript
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <SQLIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                SQL
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <RIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                R
-              </span>
-            </div>
-
-            <div className="flex min-w-0 items-center space-x-3">
-              <SwiftIcon className="h-6 w-6 flex-none fill-zinc-700 transition dark:fill-zinc-200" />
-              <span className="min-w-0 text-sm wrap-break-word text-zinc-600 sm:text-base dark:text-zinc-400">
-                Swift
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Frameworks & Libraries */}
-        <div className="mt-10">
-          <h3 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
-            Frameworks & Libraries
-          </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Pill>
-              <span className="mr-2">
-                <NextJSIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              Next.js
-            </Pill>
-            <Pill>
-              <span className="mr-2">
-                <ReactIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              React
-            </Pill>
-            <Pill>
-              <span className="mr-2">
-                <DockerIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              Docker
-            </Pill>
-            <Pill>
-              <span className="mr-2">
-                <PyTorchIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              PyTorch
-            </Pill>
-            <Pill>
-              <span className="mr-2">
-                <FlutterIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              Flutter
-            </Pill>
-            <Pill>OpenGL</Pill>
-            <Pill>GLUT</Pill>
-            <Pill>Spring Boot</Pill>
-            {/* <Pill>Java Swing</Pill> */}
-            <Pill>.NET MAUI</Pill>
-          </div>
-        </div>
-
-        {/* Tools */}
-        <div className="mt-10">
-          <h3 className="text-base font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-100">
-            Tools
-          </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Pill>
-              <span className="mr-2">
-                <GitHubIcon className="inline h-4 w-4 fill-zinc-700 align-[-2px] dark:fill-zinc-200" />
-              </span>
-              GitHub
-            </Pill>
-            <Pill>TFS</Pill>
-            <Pill>TCP/HTTP/HTTPS sockets</Pill>
-            <Pill>JetBrains IDEs</Pill>
-            <Pill>VS Code</Pill>
-            <Pill>Visual Studio</Pill>
-          </div>
-        </div>
-      </section>
-
-      {/* Fun Facts Section */}
-      <section
-        id="fun"
-        className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
-      >
-        <div className="flex items-center space-x-3">
-          <SparklesIcon className="h-7 w-7 text-pink-500" />
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
-            Fun Facts
-          </h2>
-        </div>
-        <ul className="mt-6 list-inside list-disc space-y-2 text-base text-zinc-600 dark:text-zinc-400">
-          <li>I compose music and play badminton in my free time.</li>
-          <li>I enjoy watching TV shows and movies.</li>
-          <li>I love traveling!</li>
-        </ul>
-      </section>
+      <AboutHero />
+      <ExperienceSection />
+      <EducationSection />
+      <ProjectsSection />
+      <ActivitiesSection />
+      <SkillsSection />
+      <FunFactsSection />
     </Container>
   )
 }

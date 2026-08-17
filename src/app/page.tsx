@@ -23,12 +23,12 @@ import {
   DownloadIcon,
 } from 'lucide-react'
 
-import logoUniversityOfUtah from '@/images/logos/university-of-utah.svg'
 import image1 from '@/images/photos/capitol.jpg'
 import image2 from '@/images/photos/bell-canyon.jpg'
 import image3 from '@/images/photos/crocodile.jpg'
 import image4 from '@/images/photos/santa-barbara-beach.jpg'
 import image5 from '@/images/photos/tulip-festival.jpg'
+import { education } from '@/data/education'
 import { experiences } from '@/data/experience'
 import { type ArticleWithSlug, getAllArticles } from '@/lib/articles'
 import { formatDate } from '@/lib/formatDate'
@@ -197,26 +197,18 @@ function Resume(options: { className?: string }) {
   const SECTION_ICON = 'h-6 w-6 flex-none text-zinc-400 dark:text-zinc-500'
 
   if (options.className === 'Education') {
-    let educationHistory: Array<Role> = [
-      {
-        organization: 'University of Utah',
-        title: 'MS in Computer Science',
-        logo: logoUniversityOfUtah,
-        start: '2026',
-        end: {
-          label: 'Present',
-          dateTime: new Date().getFullYear().toString(),
-        },
-      },
-      {
-        organization: 'University of Utah',
-        title:
-          'BS in Computer Science and Applied Mathematics, Minor in Psychology',
-        logo: logoUniversityOfUtah,
-        start: '2022',
-        end: '2026',
-      },
-    ]
+    let educationHistory: Array<Role> = education.map((entry) => ({
+      organization: entry.institution,
+      title: entry.shortTitle,
+      logo: entry.logo,
+      start: entry.start.dateTime.slice(0, 4),
+      end: entry.current
+        ? {
+            label: 'Present',
+            dateTime: new Date().getFullYear().toString(),
+          }
+        : entry.end.dateTime.slice(0, 4),
+    }))
     return (
       <div className="relative rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
         <h2 className="flex text-sm font-semibold text-zinc-900 dark:text-zinc-100">
