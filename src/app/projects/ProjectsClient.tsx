@@ -109,15 +109,18 @@ export default function ProjectsClient() {
   const sp = useSearchParams()
   const selected = useMemo(() => normalizeTags(sp.get('tags')), [sp])
 
-  const allTags = useMemo(
-    () => Array.from(new Set(projects.flatMap((p) => p.tags ?? []))).sort(),
-    [],
-  )
-
   const visible = useMemo(() => {
     if (selected.length === 0) return projects
     return projects.filter((p) => selected.every((t) => p.tags?.includes(t)))
   }, [selected])
+
+  const availableTags = useMemo(
+    () =>
+      Array.from(
+        new Set([...selected, ...visible.flatMap((p) => p.tags ?? [])]),
+      ).sort(),
+    [selected, visible],
+  )
 
   return (
     <SimpleLayout
@@ -128,10 +131,10 @@ export default function ProjectsClient() {
       intro="I’m always tinkering, but these are the projects I’m happiest with. Many are open source, so if something catches your eye, you can dive into the repo!"
       gapClass="mt-12 sm:mt-8"
     >
-      {allTags.length > 0 && (
+      {availableTags.length > 0 && (
         <div className="mb-10 flex flex-wrap gap-2">
           <TagChip tag="All" selected={selected} />
-          {allTags.map((tag) => (
+          {availableTags.map((tag) => (
             <TagChip key={tag} tag={tag} selected={selected} />
           ))}
         </div>

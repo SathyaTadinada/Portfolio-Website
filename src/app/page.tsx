@@ -164,14 +164,21 @@ function Resume(options: { className?: string }) {
     let educationHistory: Array<Role> = [
       {
         organization: 'University of Utah',
-        title:
-          'BS in Computer Science and Applied Mathematics, Minor in Psychology',
+        title: 'MS in Computer Science',
         logo: logoUniversityOfUtah,
-        start: '2022',
+        start: '2026',
         end: {
           label: 'Present',
           dateTime: new Date().getFullYear().toString(),
         },
+      },
+      {
+        organization: 'University of Utah',
+        title:
+          'BS in Computer Science and Applied Mathematics, Minor in Psychology',
+        logo: logoUniversityOfUtah,
+        start: '2022',
+        end: '2026',
       },
     ]
     return (
@@ -194,8 +201,34 @@ function Resume(options: { className?: string }) {
   } else {
     let workExperience: Array<Role> = [
       {
+        organization: 'University of Utah',
+        title: 'Lead Teaching Assistant',
+        logo: logoUniversityOfUtah,
+        start: {
+          label: 'Aug 2024',
+          dateTime: '2024-08',
+        },
+        end: {
+          label: 'Present',
+          dateTime: new Date().getFullYear().toString(),
+        },
+      },
+      {
         organization: 'Select Portfolio Servicing',
         title: 'Software Engineering Intern',
+        logo: logoSPS,
+        start: {
+          label: 'May 2026',
+          dateTime: '2026-05',
+        },
+        end: {
+          label: 'Aug 2026',
+          dateTime: '2026-08',
+        },
+      },
+      {
+        organization: 'Select Portfolio Servicing',
+        title: 'Data Analytics Intern',
         logo: logoSPS,
         start: {
           label: 'May 2025',
@@ -230,19 +263,6 @@ function Resume(options: { className?: string }) {
         end: {
           label: 'Aug 2022',
           dateTime: '2022-08',
-        },
-      },
-      {
-        organization: 'Canyons School District',
-        title: 'IT Summer Intern',
-        logo: logoCanyons,
-        start: {
-          label: 'May 2021',
-          dateTime: '2021-05',
-        },
-        end: {
-          label: 'Aug 2021',
-          dateTime: '2021-08',
         },
       },
     ]
