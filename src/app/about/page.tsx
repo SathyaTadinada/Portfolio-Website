@@ -3,6 +3,7 @@ import Image from 'next/image'
 import portraitImage from '@/images/portrait.jpg'
 
 import { Container } from '@/components/Container'
+import { experiences } from '@/data/experience'
 import {
   JavaIcon,
   PythonIcon,
@@ -31,6 +32,10 @@ import {
   UsersIcon,
   WrenchIcon,
 } from 'lucide-react'
+
+const aboutExperiences = experiences.filter(
+  (experience) => experience.showOnAbout,
+)
 
 function QuickNavChips() {
   const items = [
@@ -150,7 +155,7 @@ function Pill({ children }: { children: React.ReactNode }) {
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'I’m Sathya Tadinada — an Honors CS + Applied Math student at the University of Utah (incoming MS CS). I build full-stack systems and love theory-backed engineering.',
+    'I’m Sathya Tadinada, a Computer Science master’s student at the University of Utah building reliable software systems grounded in rigorous engineering.',
 }
 
 export default function About() {
@@ -212,82 +217,36 @@ export default function About() {
           </h2>
         </div>
 
-        <div className="mt-8 space-y-10 text-zinc-600 dark:text-zinc-400">
-          {/* Lead TA */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              Lead Teaching Assistant · University of Utah / Kahlert School of
-              Computing
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Aug. 2024 – Present · Salt Lake City, UT
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Grade exams and assignments for CS 3100 (Models of Computation),
-                providing detailed feedback on automata theory, Turing machines,
-                and formal languages to reinforce rigorous proof techniques.
-              </li>
-              <li>
-                Develop practice materials and exam preparation resources on
-                various topics (e.g., pumping lemma, DFA/NFA design,
-                reductions).
-              </li>
-              <li>
-                Lead weekly review sessions for 100+ students, clarifying
-                complex theoretical concepts and formal proof strategies.
-              </li>
-            </ul>
-          </div>
-
-          {/* SPS Internship */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              Software Engineering Intern · Select Portfolio Servicing, Inc.
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              May 2025 – Aug. 2025 · West Valley City, UT
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Rebuilt the Advance Continuation Model (ACM) pipeline by porting
-                10 SAS regression models into Python and SQL, reducing runtime
-                from 5 days to 30 seconds (99.99% improvement) while preserving
-                statistical fidelity.
-              </li>
-              <li>
-                Replicated a full backwards elimination regression workflow and
-                validated coefficient equivalence across platforms.
-              </li>
-              <li>
-                Improved reliability of an LLM-powered call summarization system
-                by implementing retry logic, structured error logging, and
-                pipeline validation — reducing failed summaries by 80%.
-              </li>
-            </ul>
-          </div>
-
-          {/* HCC Research */}
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              Undergraduate Researcher · University of Utah / Human-Centered
-              Computing Research Lab
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Feb. 2023 – Aug. 2023 · Salt Lake City, UT
-            </p>
-            <ul className="mt-3 list-inside list-disc space-y-1.5 text-[15px] leading-relaxed">
-              <li>
-                Improved software quality by resolving code inconsistencies and
-                standardizing coding conventions across research prototypes.
-              </li>
-              <li>
-                Collaborated with researchers to synthesize qualitative data
-                into 8 actionable recommendations for instructional
-                enhancements, improving coding style test metrics by 10%.
-              </li>
-            </ul>
-          </div>
+        <div className="mt-8 text-zinc-600 dark:text-zinc-400">
+          {aboutExperiences.map((experience, experienceIndex) => (
+            <div key={experience.id}>
+              <div className="max-w-4xl">
+                <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+                  {experience.title} · {experience.organization}
+                </h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  <time dateTime={experience.start.dateTime}>
+                    {experience.start.label}
+                  </time>{' '}
+                  –{' '}
+                  <time dateTime={experience.end.dateTime}>
+                    {experience.end.label}
+                  </time>{' '}
+                  · {experience.location}
+                </p>
+                {experience.bullets && (
+                  <ul className="mt-3 list-outside list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
+                    {experience.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {experienceIndex < aboutExperiences.length - 1 && (
+                <div className="my-8 border-t border-dashed border-zinc-200 dark:border-zinc-700/50" />
+              )}
+            </div>
+          ))}
         </div>
       </section>
 

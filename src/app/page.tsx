@@ -24,14 +24,12 @@ import {
 } from 'lucide-react'
 
 import logoUniversityOfUtah from '@/images/logos/university-of-utah.svg'
-import logoCanyons from '@/images/logos/canyons.svg'
-import logoSIE from '@/images/logos/sie.svg'
-import logoSPS from '@/images/logos/sps.svg'
 import image1 from '@/images/photos/capitol.jpg'
 import image2 from '@/images/photos/bell-canyon.jpg'
 import image3 from '@/images/photos/crocodile.jpg'
 import image4 from '@/images/photos/santa-barbara-beach.jpg'
 import image5 from '@/images/photos/tulip-festival.jpg'
+import { experiences } from '@/data/experience'
 import { type ArticleWithSlug, getAllArticles } from '@/lib/articles'
 import { formatDate } from '@/lib/formatDate'
 
@@ -127,6 +125,9 @@ function Role({ role }: { role: Role }) {
 
   let endLabel = typeof role.end === 'string' ? role.end : role.end.label
   let endDate = typeof role.end === 'string' ? role.end : role.end.dateTime
+
+  startLabel = startLabel.replace(/^([A-Z][a-z]{2})\./, '$1')
+  endLabel = endLabel.replace(/^([A-Z][a-z]{2})\./, '$1')
 
   return (
     <li className="flex gap-4">
@@ -230,73 +231,12 @@ function Resume(options: { className?: string }) {
       </div>
     )
   } else {
-    let workExperience: Array<Role> = [
-      {
-        organization: 'University of Utah',
-        title: 'Lead Teaching Assistant',
-        logo: logoUniversityOfUtah,
-        start: {
-          label: 'Aug 2024',
-          dateTime: '2024-08',
-        },
-        end: {
-          label: 'Present',
-          dateTime: new Date().getFullYear().toString(),
-        },
-      },
-      {
-        organization: 'Select Portfolio Servicing',
-        title: 'Software Engineering Intern',
-        logo: logoSPS,
-        start: {
-          label: 'May 2026',
-          dateTime: '2026-05',
-        },
-        end: {
-          label: 'Aug 2026',
-          dateTime: '2026-08',
-        },
-      },
-      {
-        organization: 'Select Portfolio Servicing',
-        title: 'Data Analytics Intern',
-        logo: logoSPS,
-        start: {
-          label: 'May 2025',
-          dateTime: '2025-05',
-        },
-        end: {
-          label: 'Aug 2025',
-          dateTime: '2025-08',
-        },
-      },
-      {
-        organization: 'Success in Education',
-        title: 'Tech Track Summer Camp Mentor',
-        logo: logoSIE,
-        start: {
-          label: 'July 2024',
-          dateTime: '2024-07',
-        },
-        end: {
-          label: 'Aug 2024',
-          dateTime: '2024-08',
-        },
-      },
-      {
-        organization: 'PeDEL Lab',
-        title: 'Undergraduate Researcher',
-        logo: logoUniversityOfUtah,
-        start: {
-          label: 'Feb 2022',
-          dateTime: '2022-02',
-        },
-        end: {
-          label: 'Aug 2022',
-          dateTime: '2022-08',
-        },
-      },
-    ]
+    let workExperience: Array<Role> = experiences
+      .filter((experience) => experience.showOnHome)
+      .map((experience) => ({
+        ...experience,
+        organization: experience.homeOrganization ?? experience.organization,
+      }))
     return (
       <div className="relative rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
         <h2 className="flex text-sm font-semibold text-zinc-900 dark:text-zinc-100">
