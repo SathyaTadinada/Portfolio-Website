@@ -18,6 +18,7 @@ import {
 import {
   GraduationCap,
   BriefcaseIcon as Briefcase,
+  ChevronRight,
   DownloadIcon,
 } from 'lucide-react'
 
@@ -154,6 +155,39 @@ function Role({ role }: { role: Role }) {
   )
 }
 
+function RoleList({ roles, label }: { roles: Role[]; label: string }) {
+  let hiddenRoles = roles.slice(3)
+
+  return (
+    <>
+      <ol className="mt-6 space-y-4">
+        {roles.slice(0, 3).map((role, roleIndex) => (
+          <Role key={roleIndex} role={role} />
+        ))}
+      </ol>
+      {hiddenRoles.length > 0 && (
+        <details className="group">
+          <summary className="absolute top-5 right-5 flex cursor-pointer list-none items-center gap-1 rounded-full px-2 py-1 text-xs text-zinc-400 transition select-none hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">
+              {hiddenRoles.length} more
+              <span className="sr-only"> {label}</span>
+            </span>
+            <span className="hidden group-open:inline">
+              Show less<span className="sr-only"> {label}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 transition group-open:rotate-90" />
+          </summary>
+          <ol start={4} className="mt-4 space-y-4">
+            {hiddenRoles.map((role, roleIndex) => (
+              <Role key={roleIndex} role={role} />
+            ))}
+          </ol>
+        </details>
+      )}
+    </>
+  )
+}
+
 function Resume(options: { className?: string }) {
   // adds shading to icons
   // const SECTION_ICON = 'h-6 w-6 flex-none stroke-zinc-400 dark:stroke-zinc-500'
@@ -182,7 +216,7 @@ function Resume(options: { className?: string }) {
       },
     ]
     return (
-      <div className="rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
+      <div className="relative rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
         <h2 className="flex text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <GraduationCap
             className={SECTION_ICON}
@@ -191,11 +225,7 @@ function Resume(options: { className?: string }) {
           />
           <span className="ml-3">Education</span>
         </h2>
-        <ol className="mt-6 space-y-4">
-          {educationHistory.map((role, roleIndex) => (
-            <Role key={roleIndex} role={role} />
-          ))}
-        </ol>
+        <RoleList roles={educationHistory} label="education" />
       </div>
     )
   } else {
@@ -267,7 +297,7 @@ function Resume(options: { className?: string }) {
       },
     ]
     return (
-      <div className="rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
+      <div className="relative rounded-2xl border border-zinc-100 p-6 dark:border-zinc-700/40">
         <h2 className="flex text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           <Briefcase
             className={SECTION_ICON}
@@ -277,11 +307,7 @@ function Resume(options: { className?: string }) {
           <span className="ml-3">Work</span>
         </h2>
 
-        <ol className="mt-6 space-y-4">
-          {workExperience.map((role, roleIndex) => (
-            <Role key={roleIndex} role={role} />
-          ))}
-        </ol>
+        <RoleList roles={workExperience} label="work experience" />
         <Button
           href="/resume.pdf"
           target="_blank"
