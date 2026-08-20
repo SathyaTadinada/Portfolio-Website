@@ -4,15 +4,16 @@
         <title>Sathya Tadinada</title>
         <link>https://tadinada.com</link>
         <description>This is my personal blog! I write about things I find interesting.</description>
-        <lastBuildDate>Wed, 29 Apr 2026 07:19:16 GMT</lastBuildDate>
+        <lastBuildDate>Sat, 25 Apr 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
+        <language>en</language>
         <image>
             <title>Sathya Tadinada</title>
             <url>https://tadinada.com/favicon.ico</url>
             <link>https://tadinada.com</link>
         </image>
-        <copyright>All rights reserved 2026</copyright>
+        <copyright>All rights reserved</copyright>
         <item>
             <title><![CDATA[FreezeTag: An Open-Source, Self-Hosted Image Management App]]></title>
             <link>https://tadinada.com/blog/freezetag</link>
@@ -31,11 +32,11 @@
 <p>Here's a demo walkthrough we recorded at the end of the capstone:</p>
 <figure><a href="https://www.youtube.com/watch?v=jdchXelvKHA"><img src="https://img.youtube.com/vi/jdchXelvKHA/hqdefault.jpg" alt="YouTube video thumbnail"></a><figcaption><a href="https://www.youtube.com/watch?v=jdchXelvKHA">Watch on YouTube</a></figcaption></figure>
 <h2>The Team and My Role</h2>
-<figure><img src="https://tadinada.com/blog/freezetag/Capstone%20Group%20Picture.png" alt="Picture of the Capstone Team"><figcaption>From left to right: Brayden, Max, Sathya, Ethan</figcaption></figure>
+<figure><img src="https://tadinada.com/blog/freezetag/Capstone%20Group%20Picture.webp" alt="Picture of the Capstone Team"><figcaption>From left to right: Brayden, Max, Sathya, Ethan</figcaption></figure>
 <p>FreezeTag was my senior capstone project at the University of Utah, built with three other developers across two semesters (Fall 2025 and Spring 2026). We split into two frontend and two backend engineers, each owning a clearly defined area of the codebase from the start. My role was the <strong>frontend interface developer</strong>, which meant I was responsible for the overall visual design, UI/UX, and frontend implementation across every user-facing page, including the gallery, tag management, settings, and a custom theme creator (more on that in a bit).</p>
 <p>The other frontend engineer, <a href="https://www.linkedin.com/in/brayden-jonsson/">Brayden</a>, handled the lower-level frontend concerns (API communication, authentication state, and how data flowed through the application) that my work would sit on top of. On the backend side of development, <a href="https://www.linkedin.com/in/ethan-collier/">Ethan</a> owned the API architecture and core features like albums, sharing, authentication, and permissions, while <a href="https://www.linkedin.com/in/max-petersen-b3652a251/">Max</a> handled the plugin communication protocol, the async job system, ImageMagick integration, and the image database structure.</p>
 <p>We ran the whole project as an Agile process organized around four-week sprints, tracked through a GitLab issue board with phase, domain, and state labels on every issue. We met three times a week: a Monday evening sprint planning meeting, a Wednesday standup meeting, and a Friday in-person staff review. Most day-to-day coordination was asynchronous over Discord.</p>
-<img src="https://tadinada.com/blog/freezetag/GitLab%20Issue%20Board.png" alt="Screenshot of GitLab Issue Board">
+<img src="https://tadinada.com/blog/freezetag/GitLab%20Issue%20Board.webp" alt="Screenshot of GitLab Issue Board">
 <h2>What I'm Proud Of</h2>
 <p>All four of us took this seriously in a way I didn't fully expect going in. We started Fall 2025 with a clear project vision and shipped that exact vision in Spring 2026, no major cuts, no scope creep in the wrong direction. As college seniors, I expected there to be some amount of "well, we have to turn <em>something</em> in, let's just throw something together at the end" energy, but we were all super passionate about this project and wanted it to be a really good app, and that made a pretty big impact in how it turned out.</p>
 <p>The development process also helped a lot with this. Every merge request had to pass automated format, lint, and test checks before a human was even able to review it. We held an 80% test coverage minimum across the frontend and backend from day one, and finished at 95% and 85% respectively. I'd be lying if I said it didn't feel like overkill at times, but it did also mean that we basically never broke each other's work.</p>
@@ -44,13 +45,13 @@
 <p>A few specific pieces of the frontend I'm particularly happy with:</p>
 <h3>Tags Dropdown</h3>
 <p>The dropdown menu in the gallery filters by intersection, only showing tags that appear in the current view. Rather than naively listing every tag in the library, selecting a tag filters the gallery and immediately updates the dropdown to show only the tags that actually appear on the filtered images. As you narrow your search, the dropdown updates to reflect the current set of relevant tags, making it easy to refine searches and discover related tags without needing to know the exact library structure ahead of time. It also prevents users from getting lost in a sea of irrelevant tags (was a photo of your dog at the beach <em>really</em> also tagged "architecture"?).</p>
-<img src="https://tadinada.com/blog/freezetag/Gallery%20with%20Tags%20Dropdown.png" alt="Screenshot of Gallery with Tags Dropdown">
+<img src="https://tadinada.com/blog/freezetag/Gallery%20with%20Tags%20Dropdown.webp" alt="Screenshot of Gallery with Tags Dropdown">
 <h3>Image Previews</h3>
 <p>This was probably the most complex feature of the whole gallery page, and one I severely underestimated. On the surface, clicking a photo and seeing it full-screen with a metadata sidebar sounds simple. In practice, there were a lot of moving parts. The zoom had to work relative to wherever the cursor was sitting, not just the center of the image, and getting that math right took longer than expected. The navigation arrows had to respect whatever filters and sort order the gallery was currently using, so cycling through photos in the overlay would follow the same ordering as the gallery below it. The metadata sidebar pulls all EXIF data extracted at upload time (resolution, date taken, date uploaded, GPS coordinates, camera model), and users can add or remove tags per-image directly from the sidebar, or collapse it entirely if they just want to look at the photo.</p>
-<img src="https://tadinada.com/blog/freezetag/Preview%20Window.png" alt="Screenshot of Image Preview Window">
+<img src="https://tadinada.com/blog/freezetag/Preview%20Window.webp" alt="Screenshot of Image Preview Window">
 <h3>Custom Theme Creation</h3>
 <p>If you've been paying attention to the previous screenshots, you might have noticed they're all using different themes. FreezeTag ships with a set of built-in Catppuccin themes (Latte, Frappe, Macchiato, Mocha), but the goal was to let users also define their own color palettes without needing to touch CSS directly. The question was what format to give them. We landed on building on top of Catppuccin's existing CSS variable naming conventions: users specify which variables they want to override and what color values to assign to each one. For anyone already familiar with Catppuccin, that system is immediately familiar. For others, it's still approachable because we expose color pickers rather than raw text input. Themes can be exported and imported as JSON files, and on import the application validates the structure before applying anything. As a purely hypothetical scenario (of course), if you're a <em>huge</em> fan of St. Patrick's Day and <em>really</em> want FreezeTag to reflect that energy, who are we to stop you?</p>
-<img src="https://tadinada.com/blog/freezetag/Custom%20Theme%20Creator.png" alt="Screenshot of Custom Theme Creator">
+<img src="https://tadinada.com/blog/freezetag/Custom%20Theme%20Creator.webp" alt="Screenshot of Custom Theme Creator">
 <h2>What Was Actually Hard</h2>
 <p>Most of the challenges with FreezeTag were technical ones. The thing that kept coming up was infrastructure compatibility, where versioning conflicts between libraries, packages missing support for the specific functionality we needed, and unexpected interactions between different parts of the stack all caused headaches in their own way. These problems also don't show up until you're already knee-deep into an implementation, which makes them almost impossible to plan around.</p>
 <p>Authentication and the job tracking system were the two that cost us the most time. We had estimated authentication at about four weeks of dev time, but finished it ahead of schedule because <a href="https://en.wikipedia.org/wiki/Bcrypt"><code>bcrypt</code></a> handled most of the hard parts for us. The jobs system was the opposite. What looked like a straightforward progress-tracking feature turned out to require building an entirely new subsystem before we could even get started on the actual feature. We did not see that coming when we wrote the estimate, and that ended up making us have to rework the timeline we set up at the beginning of the semester.</p>

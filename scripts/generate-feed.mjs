@@ -414,6 +414,42 @@ async function mdxBodyToHtml({ body, source, mdxPath, siteUrl, slug }) {
   return cleanFeedHtml(html, siteUrl)
 }
 
+async function getPublicPosts(blogDir) {
+  const postFiles = await glob('*/page.mdx', { cwd: blogDir, absolute: true })
+  const posts = []
+
+  for (const mdxPath of postFiles) {
+    const source = await fs.readFile(mdxPath, 'utf8')
+    const meta = extractArticleMeta(source)
+    const slug = path.basename(path.dirname(mdxPath))
+
+    if (!meta) throw new Error(`Missing article metadata: ${slug}`)
+    if (meta.archived === true) continue
+    if (typeof meta.date !== 'string') {
+      throw new Error(`Missing article date: ${slug}`)
+    }
+
+    const date = new Date(meta.date)
+    if (Number.isNaN(date.getTime())) {
+      throw new Error(`Invalid article date: ${slug}`)
+    }
+
+    posts.push({
+      mdxPath,
+      source,
+      meta,
+      slug,
+      title: typeof meta.title === 'string' ? meta.title : slug,
+      date,
+    })
+  }
+
+  return posts.sort((a, z) => {
+    const dateOrder = z.date.getTime() - a.date.getTime()
+    return dateOrder || a.slug.localeCompare(z.slug)
+  })
+}
+
 async function main() {
   const siteUrl = resolveSiteUrl()
   if (!siteUrl) {
@@ -428,6 +464,11 @@ async function main() {
     email: 'sathya@tadinada.com',
   }
 
+  const blogDir = path.join(process.cwd(), 'src/app/blog')
+  const posts = await getPublicPosts(blogDir)
+  const publicBlogDir = path.join(process.cwd(), 'public', 'blog')
+  await fs.rm(publicBlogDir, { recursive: true, force: true })
+
   const feed = new Feed({
     title: author.name,
     description:
@@ -438,22 +479,14 @@ async function main() {
     link: siteUrl,
     image: `${siteUrl}/favicon.ico`,
     favicon: `${siteUrl}/favicon.ico`,
-    copyright: `All rights reserved ${new Date().getFullYear()}`,
+    copyright: 'All rights reserved',
+    updated: posts[0]?.date ?? new Date(0),
     feedLinks: {
       rss2: `${siteUrl}/feed.xml`,
     },
   })
 
-  const blogDir = path.join(process.cwd(), 'src/app/blog')
-  const postFiles = await glob('*/page.mdx', { cwd: blogDir, absolute: true })
-
-  for (const mdxPath of postFiles) {
-    const source = await fs.readFile(mdxPath, 'utf8')
-    const meta = extractArticleMeta(source)
-    if (!meta) continue
-    if (meta.archived === true) continue
-
-    const slug = path.basename(path.dirname(mdxPath))
+  for (const { mdxPath, source, meta, slug, title, date } of posts) {
     const publicUrl = `${siteUrl}/blog/${slug}`
 
     const body = extractMdxBodyForRss(source)
@@ -465,11 +498,6 @@ async function main() {
       slug,
     })
 
-    // Required fields
-    const title = typeof meta.title === 'string' ? meta.title : slug
-    const dateStr = typeof meta.date === 'string' ? meta.date : null
-    if (!dateStr) continue
-
     feed.addItem({
       title,
       id: publicUrl,
@@ -478,7 +506,7 @@ async function main() {
         typeof meta.description === 'string' ? meta.description : undefined,
       content: content || undefined,
       author: [author],
-      date: new Date(dateStr),
+      date,
     })
   }
 
