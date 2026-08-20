@@ -203,7 +203,13 @@ function BlogYearNavigation({
           let isActive = year === activeYear
 
           return (
-            <li key={year}>
+            <li key={year} className="relative">
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1.5 -left-6.25 h-5 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400"
+                />
+              )}
               <a
                 href={`#${getYearId(year)}`}
                 aria-current={isActive ? 'location' : undefined}
@@ -211,7 +217,7 @@ function BlogYearNavigation({
                   event.preventDefault()
                   onNavigate(year)
                 }}
-                className={`flex items-baseline justify-between gap-3 rounded-md py-1.5 pr-2 text-sm leading-5 transition-colors ${
+                className={`flex items-baseline justify-between gap-3 rounded-md py-1.5 pr-2 text-sm leading-5 no-underline transition-colors hover:no-underline ${
                   isActive
                     ? 'font-medium text-blue-500 dark:text-blue-400'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200'
@@ -342,7 +348,6 @@ export default function BlogClient({
     if (!target) return
 
     window.history.pushState(null, '', `#${id}`)
-    setActiveYear(year)
     window.scrollTo({
       top: Math.max(
         0,

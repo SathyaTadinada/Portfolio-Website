@@ -85,7 +85,13 @@ function TocLinks({
         let isActive = heading.id === activeId
 
         return (
-          <li key={heading.id}>
+          <li key={heading.id} className="relative">
+            {variant === 'desktop' && isActive && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 -left-6.25 h-5 w-0.5 rounded-full bg-blue-500 dark:bg-blue-400"
+              />
+            )}
             <a
               href={`#${heading.id}`}
               aria-current={isActive ? 'location' : undefined}
@@ -94,7 +100,7 @@ function TocLinks({
                 onNavigate(heading.id)
               }}
               className={clsx(
-                'block rounded-md py-1.5 pr-2 text-sm leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900',
+                'block rounded-md py-1.5 pr-2 text-sm leading-5 no-underline transition-colors hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900',
                 isActive
                   ? 'font-medium text-blue-500 dark:text-blue-400'
                   : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-200',
@@ -259,7 +265,6 @@ export function TableOfContents({
 
   let handleNavigate = (id: string) => {
     window.history.pushState(null, '', `#${id}`)
-    setActiveId(id)
     scrollToHeading(id)
   }
 
