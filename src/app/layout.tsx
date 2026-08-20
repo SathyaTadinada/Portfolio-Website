@@ -29,9 +29,24 @@ export const metadata: Metadata = {
   description:
     'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
   alternates: {
+    canonical: '/',
     types: {
       'application/rss+xml': '/feed.xml',
     },
+  },
+  openGraph: {
+    type: 'website',
+    title: 'Sathya Tadinada: Personal Portfolio',
+    description:
+      'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
+    url: '/',
+    siteName: 'Sathya Tadinada',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Sathya Tadinada: Personal Portfolio',
+    description:
+      'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
   },
   icons: {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],

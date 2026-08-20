@@ -8,6 +8,38 @@ interface ArticleMetadataOptions {
   imageAlt?: string
 }
 
+interface PageMetadataOptions {
+  title: string
+  description: string
+  pathname: string
+}
+
+export function createPageMetadata({
+  title,
+  description,
+  pathname,
+}: PageMetadataOptions): Metadata {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: pathname,
+    },
+    openGraph: {
+      type: 'website',
+      title,
+      description,
+      url: pathname,
+      siteName: 'Sathya Tadinada',
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+    },
+  }
+}
+
 export function createArticleMetadata({
   title,
   description,

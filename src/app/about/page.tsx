@@ -1,9 +1,9 @@
-import { type Metadata } from 'next'
 import Image from 'next/image'
 import portraitImage from '@/images/portrait.jpg'
 
 import { Container } from '@/components/Container'
 import { education } from '@/data/education'
+import { createPageMetadata } from '@/lib/articleMetadata'
 import { experiences } from '@/data/experience'
 import {
   JavaIcon,
@@ -307,11 +307,12 @@ function SkillPills({
   )
 }
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'About',
   description:
     'I’m Sathya Tadinada, a Computer Science master’s student at the University of Utah building reliable software systems grounded in rigorous engineering.',
-}
+  pathname: '/about',
+})
 
 function AboutHero() {
   return (
@@ -335,9 +336,10 @@ function AboutHero() {
         </h1>
         <div className="mt-6 space-y-7 text-base text-zinc-600 dark:text-zinc-400">
           <p>
-            I’m an Honors Computer Science and Applied Mathematics student at
-            the University of Utah, and I love working at the intersection of
-            rigorous theory and practical systems.
+            I’m a Computer Science master’s student at the University of Utah,
+            where I previously completed Honors bachelor’s degrees in Computer
+            Science and Applied Mathematics. I love working at the intersection
+            of rigorous theory and practical systems.
           </p>
           <p>
             My journey in computer science started back in middle school, when I
@@ -517,7 +519,7 @@ function SkillsSection() {
   return (
     <section
       id="skills"
-      className="mt-16 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
+      className="mt-16 scroll-mt-28 rounded-xl bg-zinc-50 p-8 shadow-sm dark:bg-zinc-800/25"
     >
       <div className="flex items-center space-x-3">
         <WrenchIcon className="h-7 w-7 text-purple-500" />

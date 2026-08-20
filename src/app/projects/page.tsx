@@ -1,10 +1,11 @@
-import { type Metadata } from 'next'
+import { createPageMetadata } from '@/lib/articleMetadata'
 import ProjectsClient from './ProjectsClient'
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Projects',
   description: 'Things I’ve been working on.',
-}
+  pathname: '/projects',
+})
 
 export const dynamic = 'force-static'
 

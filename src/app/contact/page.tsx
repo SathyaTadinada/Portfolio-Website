@@ -1,8 +1,8 @@
-import { type Metadata } from 'next'
 import Image from 'next/image'
 
 import { Card } from '@/components/Card'
 import { SimpleLayout } from '@/components/SimpleLayout'
+import { createPageMetadata } from '@/lib/articleMetadata'
 
 import logoGithub from '@/images/logos/github.svg'
 import logoX from '@/images/logos/x.svg'
@@ -51,7 +51,7 @@ const otherProfiles = [
     name: 'X',
     description: 'Latest thoughts and updates.',
     link: {
-      href: 'https://x.com/@SathyaTadinada',
+      href: 'https://x.com/SathyaTadinada',
       label: '@SathyaTadinada',
       hover: 'Visit X',
     },
@@ -117,11 +117,12 @@ function ContactCard({
   )
 }
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Contact',
   description:
     "Let's stay in touch! Whether you have a question, want to work with me, or just want to say hi, I'll try my best to get back to you!",
-}
+  pathname: '/contact',
+})
 
 export default function Contact() {
   return (

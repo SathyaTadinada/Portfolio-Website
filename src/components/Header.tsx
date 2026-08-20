@@ -132,6 +132,7 @@ function NavItem({
     <li>
       <Link
         href={href}
+        aria-current={isActive ? 'page' : undefined}
         className={clsx(
           'group relative block px-3 py-2 transition',
           isActive
