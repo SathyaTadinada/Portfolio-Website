@@ -111,6 +111,7 @@ export function Terminal({
   const [casinoBalance, setCasinoBalance] = useState(STARTING_CREDITS)
   const [inputScrollLeft, setInputScrollLeft] = useState(0)
   const [inputCaret, setInputCaret] = useState(0)
+  const [completionCandidates, setCompletionCandidates] = useState<string[]>([])
   const [inputMode, setInputMode] = useState<ShellInputMode>('emacs')
   const [isBooting, setIsBooting] = useState(true)
   const [bootLineCount, setBootLineCount] = useState(1)
@@ -231,9 +232,10 @@ export function Terminal({
   useEffect(() => {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
-  }, [lines])
+  }, [completionCandidates, lines])
 
   function executeInput(value: string) {
+    setCompletionCandidates([])
     const rawInput = value.trim()
     if (!rawInput) {
       setInput('')
@@ -317,8 +319,12 @@ export function Terminal({
         command === 'cd' || command === 'rmdir',
       )
 
-    if (!candidates.length) return
+    if (!candidates.length) {
+      setCompletionCandidates([])
+      return
+    }
     if (candidates.length === 1) {
+      setCompletionCandidates([])
       const nextInput = `${prefix}${candidates[0]}${candidates[0].endsWith('/') ? '' : ' '}`
       setInput(nextInput)
       placeCaret(nextInput.length)
@@ -331,7 +337,12 @@ export function Terminal({
       setInput(nextInput)
       placeCaret(nextInput.length)
     }
-    append([{ text: candidates.join('  '), tone: 'blue' }])
+    setCompletionCandidates((current) =>
+      current.length === candidates.length &&
+      current.every((entry, index) => entry === candidates[index])
+        ? current
+        : candidates,
+    )
   }
 
   function placeCaret(position: number) {
@@ -381,6 +392,7 @@ export function Terminal({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Tab') setCompletionCandidates([])
     if (handleSearchKeyDown(event)) return
 
     const selectionStart = event.currentTarget.selectionStart ?? input.length
@@ -614,136 +626,155 @@ export function Terminal({
               })}
           </div>
           {!isBooting && (
-            <form
-              onSubmit={submit}
-              className="mt-3 flex min-w-0 items-baseline text-base sm:text-inherit"
-            >
-              <label htmlFor="console-input" className="sr-only">
-                Terminal command
-              </label>
-              {historySearch ? (
-                <span className="shrink-0">
-                  <span
-                    className={
-                      historySearchFailed ? 'text-[#ff7b72]' : 'text-[#a8a8a2]'
-                    }
-                  >
-                    {historySearchFailed
-                      ? '(failed reverse-i-search)'
-                      : '(reverse-i-search)'}
-                  </span>
-                  <span className="text-[#e7e5df]">`</span>
-                  <span className="text-[#63d48b]">{historySearch.query}</span>
-                  <span
-                    aria-hidden="true"
-                    className="text-[#63d48b] motion-safe:animate-pulse"
-                  >
-                    ▌
-                  </span>
-                  <span className="text-[#e7e5df]">&apos;: </span>
-                </span>
-              ) : (
-                <span className="shrink-0 text-[#63d48b]">
-                  {inputMode === 'vi' && (
+            <>
+              <form
+                onSubmit={submit}
+                className="mt-3 flex min-w-0 items-baseline text-base sm:text-inherit"
+              >
+                <label htmlFor="console-input" className="sr-only">
+                  Terminal command
+                </label>
+                {historySearch ? (
+                  <span className="shrink-0">
                     <span
                       className={
-                        viCommandLine.mode === 'insert'
-                          ? 'text-[#60a5fa]'
-                          : 'text-[#fb923c]'
+                        historySearchFailed
+                          ? 'text-[#ff7b72]'
+                          : 'text-[#a8a8a2]'
                       }
                     >
-                      [
-                      {viCommandLine.mode === 'insert'
-                        ? 'I'
-                        : `N${viCommandLine.commandBuffer ? ` ${viCommandLine.commandBuffer}` : ''}`}
-                      ]{' '}
+                      {historySearchFailed
+                        ? '(failed reverse-i-search)'
+                        : '(reverse-i-search)'}
                     </span>
-                  )}
-                  <span className="text-[#d4d4d0]">sathya@tadinada:</span>
-                  <span className="text-[#60a5fa]">{displayPath(cwd)}</span>
-                  $&nbsp;
-                </span>
-              )}
-              <div className="relative min-w-16 flex-1 overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-[#e7e5df]"
-                >
-                  <span
-                    className="inline-block"
-                    style={{
-                      transform: `translateX(-${historySearch ? 0 : inputScrollLeft}px)`,
-                    }}
-                  >
-                    {historySearch ? (
-                      highlightedHistoryMatch(
-                        historySearchMatch,
-                        historySearch.query,
-                      )
-                    ) : inputMode === 'vi' &&
-                      viCommandLine.mode === 'normal' ? (
-                      highlightedViInput(input, inputCaret)
-                    ) : (
-                      <>
-                        {highlightedInput(input).map((segment, index) => (
-                          <span
-                            key={index}
-                            className={
-                              segment.quote === 'matched'
-                                ? 'text-[#facc15]'
-                                : segment.quote === 'unmatched'
-                                  ? 'text-[#ff7b72]'
-                                  : undefined
-                            }
-                          >
-                            {segment.text}
-                          </span>
-                        ))}
-                        {autosuggestionSuffix && (
-                          <span className="text-[#666b70]">
-                            {autosuggestionSuffix}
-                          </span>
-                        )}
-                      </>
-                    )}
+                    <span className="text-[#e7e5df]">`</span>
+                    <span className="text-[#63d48b]">
+                      {historySearch.query}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-[#63d48b] motion-safe:animate-pulse"
+                    >
+                      ▌
+                    </span>
+                    <span className="text-[#e7e5df]">&apos;: </span>
                   </span>
+                ) : (
+                  <span className="shrink-0 text-[#63d48b]">
+                    {inputMode === 'vi' && (
+                      <span
+                        className={
+                          viCommandLine.mode === 'insert'
+                            ? 'text-[#60a5fa]'
+                            : 'text-[#fb923c]'
+                        }
+                      >
+                        [
+                        {viCommandLine.mode === 'insert'
+                          ? 'I'
+                          : `N${viCommandLine.commandBuffer ? ` ${viCommandLine.commandBuffer}` : ''}`}
+                        ]{' '}
+                      </span>
+                    )}
+                    <span className="text-[#d4d4d0]">sathya@tadinada:</span>
+                    <span className="text-[#60a5fa]">{displayPath(cwd)}</span>
+                    $&nbsp;
+                  </span>
+                )}
+                <div className="relative min-w-16 flex-1 overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-[#e7e5df]"
+                  >
+                    <span
+                      className="inline-block"
+                      style={{
+                        transform: `translateX(-${historySearch ? 0 : inputScrollLeft}px)`,
+                      }}
+                    >
+                      {historySearch ? (
+                        highlightedHistoryMatch(
+                          historySearchMatch,
+                          historySearch.query,
+                        )
+                      ) : inputMode === 'vi' &&
+                        viCommandLine.mode === 'normal' ? (
+                        highlightedViInput(input, inputCaret)
+                      ) : (
+                        <>
+                          {highlightedInput(input).map((segment, index) => (
+                            <span
+                              key={index}
+                              className={
+                                segment.quote === 'matched'
+                                  ? 'text-[#facc15]'
+                                  : segment.quote === 'unmatched'
+                                    ? 'text-[#ff7b72]'
+                                    : undefined
+                              }
+                            >
+                              {segment.text}
+                            </span>
+                          ))}
+                          {autosuggestionSuffix && (
+                            <span className="text-[#666b70]">
+                              {autosuggestionSuffix}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <input
+                    ref={inputRef}
+                    id="console-input"
+                    value={input}
+                    onChange={(event) => {
+                      if (historySearch) return
+                      setCompletionCandidates([])
+                      setInput(event.target.value)
+                      setInputCaret(
+                        event.target.selectionStart ??
+                          event.target.value.length,
+                      )
+                      setHistoryIndex(null)
+                      if (!event.target.value) setInputScrollLeft(0)
+                    }}
+                    onScroll={(event) =>
+                      setInputScrollLeft(event.currentTarget.scrollLeft)
+                    }
+                    onSelect={(event) =>
+                      setInputCaret(
+                        event.currentTarget.selectionStart ?? input.length,
+                      )
+                    }
+                    onKeyDown={handleKeyDown}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="send"
+                    aria-label={
+                      inputMode === 'vi'
+                        ? `Terminal command, Vi ${viCommandLine.mode} mode`
+                        : 'Terminal command'
+                    }
+                    className={`relative w-full border-0 bg-transparent p-0 text-transparent outline-none selection:bg-blue-500/40 selection:text-transparent ${historySearch || (inputMode === 'vi' && viCommandLine.mode === 'normal') ? 'caret-transparent' : 'caret-[#63d48b]'}`}
+                  />
                 </div>
-                <input
-                  ref={inputRef}
-                  id="console-input"
-                  value={input}
-                  onChange={(event) => {
-                    if (historySearch) return
-                    setInput(event.target.value)
-                    setInputCaret(
-                      event.target.selectionStart ?? event.target.value.length,
-                    )
-                    setHistoryIndex(null)
-                    if (!event.target.value) setInputScrollLeft(0)
-                  }}
-                  onScroll={(event) =>
-                    setInputScrollLeft(event.currentTarget.scrollLeft)
-                  }
-                  onSelect={(event) =>
-                    setInputCaret(
-                      event.currentTarget.selectionStart ?? input.length,
-                    )
-                  }
-                  onKeyDown={handleKeyDown}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  enterKeyHint="send"
-                  aria-label={
-                    inputMode === 'vi'
-                      ? `Terminal command, Vi ${viCommandLine.mode} mode`
-                      : 'Terminal command'
-                  }
-                  className={`relative w-full border-0 bg-transparent p-0 text-transparent outline-none selection:bg-blue-500/40 selection:text-transparent ${historySearch || (inputMode === 'vi' && viCommandLine.mode === 'normal') ? 'caret-transparent' : 'caret-[#63d48b]'}`}
-                />
-              </div>
-            </form>
+              </form>
+              {completionCandidates.length > 1 && (
+                <div
+                  role="status"
+                  aria-label="Completion candidates"
+                  className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-8 text-[#60a5fa]"
+                >
+                  {completionCandidates.map((candidate) => (
+                    <span key={candidate}>{candidate}</span>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

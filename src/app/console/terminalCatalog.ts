@@ -55,7 +55,7 @@ export const commands = [
   'history',
   'clear',
   'open',
-  'neofetch',
+  'fastfetch',
   'vim',
   'exit',
 ]
@@ -111,7 +111,7 @@ export const commandHelp: Record<string, string[]> = {
     'open <target>',
     'Open an allowlisted route or link: home, about, projects, blog, contact, website, github, linkedin, x, twitter, instagram, mastodon, email, or resume-pdf.',
   ],
-  neofetch: ['neofetch', 'Display a small portfolio system profile.'],
+  fastfetch: ['fastfetch', 'Display a small portfolio system profile.'],
   vim: [
     'vim <file>',
     'Open a virtual text file in a read-only Vim viewer.',

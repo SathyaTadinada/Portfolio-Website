@@ -346,15 +346,15 @@ export function dispatchCommand({
         navigation: target,
       }
     }
-    case 'neofetch':
+    case 'fastfetch':
       return {
         lines: [
-          { text: '       /\\        sathya@tadinada', tone: 'success' },
-          { text: '      /  \\       ----------------' },
-          { text: '     / /\\ \\      OS: Portfolio Console' },
-          { text: '    / ____ \\     Role: M.S. CS Student' },
-          { text: '   /_/    \\_\\    Location: Salt Lake City, UT' },
-          { text: '                 Shell: read-only web terminal' },
+          { text: '    ______       sathya@tadinada', tone: 'success' },
+          { text: '   / ____/       ----------------' },
+          { text: '  / /___         OS: Portfolio Console' },
+          { text: '  \\___  \\        Role: M.S. CS Student' },
+          { text: '  ____/ /        Location: Salt Lake City, UT' },
+          { text: ' /_____/         Shell: read-only web terminal' },
         ],
       }
     case 'vim':
