@@ -9,36 +9,91 @@ import {
 } from 'react'
 import { useRouter } from 'next/navigation'
 
+import { getAutosuggestion } from './autosuggestion'
+import { dispatchCommand } from './commandDispatcher'
 import type { OpenTarget, VirtualDirectory } from './content'
 import {
   HOME,
   MAX_SCROLLBACK,
   STARTING_CREDITS,
-  commandHelp,
   commands,
-  type CommandResult,
   type OutputLine,
+  type ShellInputMode,
   type Tone,
 } from './terminalCatalog'
 import {
-  casino,
   commonPrefix,
   displayPath,
-  fileEdges,
-  findLines,
-  grepFiles,
   highlightedInput,
-  listDirectory,
-  normalizePath,
   parseCommand,
   pathCompletions,
-  randomInteger,
-  removePaths,
-  removesRoot,
-  resolveNode,
-  rollDice,
-  treeLines,
 } from './interpreter'
+import { useHistorySearch } from './useHistorySearch'
+import { useViCommandLine } from './useViCommandLine'
+import { VimViewer } from './VimViewer'
+
+const BOOT_SEQUENCE = [
+  { prefix: '::', text: 'Portfolio Console BIOS 1.0', tone: 'blue' },
+  { prefix: '[ OK ]', text: 'Browser runtime initialized', tone: 'success' },
+  {
+    prefix: '[ OK ]',
+    text: 'Mounted /home/sathya (read-only)',
+    tone: 'success',
+  },
+  { prefix: '[ OK ]', text: 'Virtual filesystem loaded', tone: 'success' },
+  { prefix: '[ OK ]', text: 'Command dispatcher ready', tone: 'success' },
+  { prefix: '[INFO]', text: 'Network access disabled', tone: 'blue' },
+  { prefix: '=>', text: 'Starting interactive session...', tone: 'success' },
+] as const
+
+function highlightedHistoryMatch(value: string, query: string) {
+  if (!query) return value
+  const index = value.toLowerCase().indexOf(query.toLowerCase())
+  if (index === -1) return value
+
+  return (
+    <>
+      {value.slice(0, index)}
+      <mark className="bg-[#264f3a] text-[#e7e5df]">
+        {value.slice(index, index + query.length)}
+      </mark>
+      {value.slice(index + query.length)}
+    </>
+  )
+}
+
+function highlightedViInput(value: string, caret: number) {
+  const characters = highlightedInput(value).flatMap((segment) =>
+    [...segment.text].map((character) => ({
+      character,
+      quote: segment.quote,
+    })),
+  )
+
+  return (
+    <>
+      {characters.map((entry, index) => (
+        <span
+          key={index}
+          className={
+            index === caret
+              ? 'bg-[#d4d4d0] text-[#0b0d0e]'
+              : entry.quote === 'matched'
+                ? 'text-[#facc15]'
+                : entry.quote === 'unmatched'
+                  ? 'text-[#ff7b72]'
+                  : undefined
+          }
+        >
+          {entry.character}
+        </span>
+      ))}
+      {caret === value.length && (
+        <span className="bg-[#d4d4d0] text-[#0b0d0e]"> </span>
+      )}
+    </>
+  )
+}
 
 export function Terminal({
   filesystem,
@@ -55,6 +110,15 @@ export function Terminal({
   const [historyDraft, setHistoryDraft] = useState('')
   const [casinoBalance, setCasinoBalance] = useState(STARTING_CREDITS)
   const [inputScrollLeft, setInputScrollLeft] = useState(0)
+  const [inputCaret, setInputCaret] = useState(0)
+  const [inputMode, setInputMode] = useState<ShellInputMode>('emacs')
+  const [isBooting, setIsBooting] = useState(true)
+  const [bootLineCount, setBootLineCount] = useState(1)
+  const [showBootOutput, setShowBootOutput] = useState(true)
+  const [vimFile, setVimFile] = useState<{
+    path: string
+    content: string
+  } | null>(null)
   const [lines, setLines] = useState<OutputLine[]>([
     { id: 1, text: "Welcome to Sathya's portfolio console.", tone: 'success' },
     { id: 2, text: 'Type "help" for available commands.' },
@@ -62,6 +126,31 @@ export function Terminal({
   const inputRef = useRef<HTMLInputElement>(null)
   const transcriptRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(4)
+  const {
+    search: historySearch,
+    match: historySearchMatch,
+    failed: historySearchFailed,
+    handleSearchKeyDown,
+  } = useHistorySearch({
+    history,
+    input,
+    setInput,
+    placeCaret,
+    submitInput: executeInput,
+  })
+  const viCommandLine = useViCommandLine({
+    enabled: inputMode === 'vi',
+    input,
+    caret: inputCaret,
+    setInput,
+    placeCaret,
+    navigateHistory,
+  })
+  const autosuggestion = getAutosuggestion(input, history, commands)
+  const autosuggestionSuffix =
+    !historySearch && !(inputMode === 'vi' && viCommandLine.mode === 'normal')
+      ? autosuggestion.slice(input.length)
+      : ''
 
   function append(newLines: Array<{ text: string; tone?: Tone }>) {
     setLines((current) =>
@@ -104,325 +193,51 @@ export function Terminal({
   }, [])
 
   useEffect(() => {
+    if (!isBooting) {
+      inputRef.current?.focus()
+      return
+    }
+
+    function finishBoot(event?: Event) {
+      if (event instanceof KeyboardEvent) event.preventDefault()
+      setBootLineCount(BOOT_SEQUENCE.length)
+      setIsBooting(false)
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishBoot()
+      return
+    }
+
+    const timers = BOOT_SEQUENCE.slice(1).map((_, index) =>
+      window.setTimeout(() => setBootLineCount(index + 2), (index + 1) * 120),
+    )
+    const completionTimer = window.setTimeout(
+      finishBoot,
+      BOOT_SEQUENCE.length * 120 + 180,
+    )
+
+    window.addEventListener('keydown', finishBoot)
+    window.addEventListener('pointerdown', finishBoot)
+
+    return () => {
+      timers.forEach(window.clearTimeout)
+      window.clearTimeout(completionTimer)
+      window.removeEventListener('keydown', finishBoot)
+      window.removeEventListener('pointerdown', finishBoot)
+    }
+  }, [isBooting])
+
+  useEffect(() => {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [lines])
 
-  function run(rawInput: string, currentHistory: string[]): CommandResult {
-    const parsed = parseCommand(rawInput)
-    if ('error' in parsed)
-      return { lines: [{ text: parsed.error, tone: 'error' }] }
-    const [command, ...args] = parsed.args
-    if (!command) return {}
-
-    if (command === 'sudo' && args.join(' ') === 'hire-me') {
-      return {
-        lines: [
-          {
-            text: 'Permission granted: email sathya@tadinada.com to start a conversation.',
-            tone: 'success',
-          },
-        ],
-      }
-    }
-    const sudoRmArgs =
-      command === 'sudo' && args[0] === 'rm' ? args.slice(1) : null
-    if (
-      (command === 'rm' && removesRoot(args)) ||
-      (sudoRmArgs && removesRoot(sudoRmArgs))
-    ) {
-      return {
-        lines: [
-          {
-            text: 'rm: how dare you. (jk nothing happened, this is read-only)',
-            tone: 'success',
-          },
-        ],
-      }
-    }
-    if (sudoRmArgs) return removePaths(sudoRmArgs)
-    if (command === 'sudo' && args[0] === 'rmdir')
-      return removePaths(args.slice(1), true)
-    if (command === 'sudo')
-      return {
-        lines: [
-          {
-            text: 'sudo: sathya is not in the sudoers file. This incident has been reported to nobody.',
-            tone: 'error',
-          },
-        ],
-      }
-    if (command === 'chmod')
-      return {
-        lines: [
-          {
-            text: "chmod: you don't have permission to change permissions smh.",
-            tone: 'error',
-          },
-        ],
-      }
-    if (command === 'rm') return removePaths(args)
-    if (command === 'rmdir') return removePaths(args, true)
-    if (command === 'casino') return casino(args, casinoBalance)
-
-    if (!commands.includes(command)) {
-      return {
-        lines: [
-          {
-            text: `${command}: command not found. Type "help" for available commands.`,
-            tone: 'error',
-          },
-        ],
-      }
-    }
-
-    switch (command) {
-      case 'help':
-      case 'man': {
-        const target = args[0]
-        if (command === 'man' && !target)
-          return { lines: [{ text: 'man: missing command', tone: 'error' }] }
-        if (target) {
-          const help = commandHelp[target]
-          return help
-            ? {
-                lines: help.map((text, index) => ({
-                  text,
-                  tone: index === 0 ? 'success' : 'default',
-                })),
-              }
-            : {
-                lines: [
-                  {
-                    text: `${command}: no help for '${target}'`,
-                    tone: 'error',
-                  },
-                ],
-              }
-        }
-        return {
-          lines: [
-            { text: 'Available commands:', tone: 'success' },
-            { text: commands.join('  ') },
-            {
-              text: 'Use "help <command>" or "man <command>" for details.',
-              tone: 'muted',
-            },
-          ],
-        }
-      }
-      case 'pwd':
-        return { lines: [{ text: cwd }] }
-      case 'ls':
-        return listDirectory(filesystem, cwd, args)
-      case 'cd': {
-        if (args.length > 1)
-          return { lines: [{ text: 'cd: too many arguments', tone: 'error' }] }
-        const path = args[0] ?? '~'
-        const normalized = normalizePath(path, cwd)
-        const node = resolveNode(filesystem, normalized)
-        if (!node)
-          return {
-            lines: [
-              { text: `cd: ${path}: No such file or directory`, tone: 'error' },
-            ],
-          }
-        if (node.type !== 'directory')
-          return {
-            lines: [{ text: `cd: ${path}: Not a directory`, tone: 'error' }],
-          }
-        return { cwd: normalized }
-      }
-      case 'cat': {
-        if (!args.length)
-          return {
-            lines: [{ text: 'cat: missing file operand', tone: 'error' }],
-          }
-        const output: Array<{ text: string; tone?: Tone }> = []
-        for (const path of args) {
-          const node = resolveNode(filesystem, normalizePath(path, cwd))
-          if (!node)
-            output.push({
-              text: `cat: ${path}: No such file or directory`,
-              tone: 'error',
-            })
-          else if (node.type === 'directory')
-            output.push({ text: `cat: ${path}: Is a directory`, tone: 'error' })
-          else
-            output.push(
-              ...node.content
-                .split('\n')
-                .map<{ text: string; tone?: Tone }>((text) => ({
-                  text,
-                  tone: node.target ? 'blue' : 'default',
-                })),
-            )
-        }
-        return { lines: output }
-      }
-      case 'grep':
-        return grepFiles(filesystem, cwd, args)
-      case 'find': {
-        if (args.length > 1)
-          return {
-            lines: [{ text: 'find: too many arguments', tone: 'error' }],
-          }
-        const path = args[0] ?? '.'
-        const node = resolveNode(filesystem, normalizePath(path, cwd))
-        if (!node)
-          return {
-            lines: [
-              {
-                text: `find: ${path}: No such file or directory`,
-                tone: 'error',
-              },
-            ],
-          }
-        return { lines: findLines(node, path) }
-      }
-      case 'head':
-      case 'tail':
-        return fileEdges(filesystem, cwd, args, command)
-      case 'tree': {
-        if (args.length > 1)
-          return {
-            lines: [{ text: 'tree: too many arguments', tone: 'error' }],
-          }
-        const path = args[0] ?? '.'
-        const normalized = normalizePath(path, cwd)
-        const node = resolveNode(filesystem, normalized)
-        if (!node)
-          return {
-            lines: [
-              {
-                text: `tree: ${path}: No such file or directory`,
-                tone: 'error',
-              },
-            ],
-          }
-        return {
-          lines: treeLines(node, path === '.' ? displayPath(cwd) : path),
-        }
-      }
-      case 'whoami':
-        return { lines: [{ text: 'sathya' }] }
-      case 'which': {
-        if (!args.length)
-          return {
-            lines: [{ text: 'which: missing command operand', tone: 'error' }],
-          }
-        return {
-          lines: args.map((entry) =>
-            commands.includes(entry) ||
-            ['casino', 'rm', 'rmdir', 'chmod', 'sudo'].includes(entry)
-              ? { text: `${entry}: console built-in`, tone: 'success' }
-              : { text: `${entry} not found`, tone: 'error' },
-          ),
-        }
-      }
-      case 'echo':
-        return { lines: [{ text: args.join(' ') }] }
-      case 'flip':
-        return args.length
-          ? { lines: [{ text: 'flip: no arguments expected', tone: 'error' }] }
-          : {
-              lines: [
-                {
-                  text: `Coin flip: ${Math.random() < 0.5 ? 'heads' : 'tails'}`,
-                  tone: 'success',
-                },
-              ],
-            }
-      case 'roll':
-        return args.length > 1
-          ? { lines: [{ text: 'roll: too many arguments', tone: 'error' }] }
-          : rollDice(args[0])
-      case 'random': {
-        const minimum = Number(args[0])
-        const maximum = Number(args[1])
-        if (
-          args.length !== 2 ||
-          !Number.isSafeInteger(minimum) ||
-          !Number.isSafeInteger(maximum) ||
-          minimum > maximum ||
-          maximum - minimum > 1_000_000_000
-        )
-          return {
-            lines: [
-              { text: 'random: usage: random <min> <max>', tone: 'error' },
-            ],
-          }
-        return {
-          lines: [
-            {
-              text: `Random number: ${randomInteger(minimum, maximum)}`,
-              tone: 'success',
-            },
-          ],
-        }
-      }
-      case 'date':
-        return { lines: [{ text: new Date().toString() }] }
-      case 'history':
-        return {
-          lines: currentHistory.map((entry, index) => ({
-            text: `${String(index + 1).padStart(4)}  ${entry}`,
-          })),
-        }
-      case 'clear':
-        return { clear: true }
-      case 'open': {
-        if (args.length !== 1)
-          return {
-            lines: [{ text: 'open: expected one target', tone: 'error' }],
-          }
-        const requested = args[0]
-        let target: OpenTarget | undefined = openTargets[requested]
-        const node = resolveNode(filesystem, normalizePath(requested, cwd))
-        if (!target && node?.type === 'file' && node.target)
-          target = openTargets[node.target]
-        if (!target)
-          target = Object.values(openTargets).find(
-            ({ href }) => href === requested,
-          )
-        if (!target)
-          return {
-            lines: [
-              {
-                text: `open: '${requested}' is not an allowlisted target`,
-                tone: 'error',
-              },
-            ],
-          }
-        if (target.external)
-          window.open(target.href, '_blank', 'noopener,noreferrer')
-        else window.location.assign(target.href)
-        return { lines: [{ text: `Opening ${target.href}`, tone: 'blue' }] }
-      }
-      case 'neofetch':
-        return {
-          lines: [
-            { text: '       /\\        sathya@tadinada', tone: 'success' },
-            { text: '      /  \\       ----------------' },
-            { text: '     / /\\ \\      OS: Portfolio Console' },
-            { text: '    / ____ \\     Role: M.S. CS Student' },
-            { text: '   /_/    \\_\\    Location: Salt Lake City, UT' },
-            { text: '                 Shell: read-only web terminal' },
-          ],
-        }
-      case 'exit':
-        router.push('/')
-        return {}
-    }
-
-    return {}
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    const rawInput = input.trim()
+  function executeInput(value: string) {
+    const rawInput = value.trim()
     if (!rawInput) {
       setInput('')
+      viCommandLine.resetAfterSubmit()
       return
     }
 
@@ -439,12 +254,34 @@ export function Terminal({
     setInput('')
     setInputScrollLeft(0)
 
-    const result = run(rawInput, nextHistory)
-    if (result.clear) setLines([])
-    else if (result.lines?.length) append(result.lines)
+    const result = dispatchCommand({
+      rawInput,
+      currentHistory: nextHistory,
+      filesystem,
+      openTargets,
+      cwd,
+      casinoBalance,
+      inputMode,
+    })
+    if (result.clear) {
+      setLines([])
+      setShowBootOutput(false)
+    } else if (result.lines?.length) append(result.lines)
     if (result.cwd) setCwd(result.cwd)
     if (result.casinoBalance !== undefined)
       setCasinoBalance(result.casinoBalance)
+    if (result.vim) setVimFile(result.vim)
+    if (result.inputMode) setInputMode(result.inputMode)
+    if (result.navigation?.external)
+      window.open(result.navigation.href, '_blank', 'noopener,noreferrer')
+    else if (result.navigation?.client) router.push(result.navigation.href)
+    else if (result.navigation) window.location.assign(result.navigation.href)
+    viCommandLine.resetAfterSubmit()
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    executeInput(input)
   }
 
   function completeInput() {
@@ -468,6 +305,10 @@ export function Terminal({
       )
     else if (command === 'which')
       candidates = commands.filter((entry) => entry.startsWith(partial))
+    else if (command === 'set')
+      candidates = ['-o', '+o', 'vi', 'emacs'].filter((entry) =>
+        entry.startsWith(partial),
+      )
     else
       candidates = pathCompletions(
         filesystem,
@@ -478,24 +319,104 @@ export function Terminal({
 
     if (!candidates.length) return
     if (candidates.length === 1) {
-      setInput(
-        `${prefix}${candidates[0]}${candidates[0].endsWith('/') ? '' : ' '}`,
-      )
+      const nextInput = `${prefix}${candidates[0]}${candidates[0].endsWith('/') ? '' : ' '}`
+      setInput(nextInput)
+      placeCaret(nextInput.length)
       return
     }
 
     const shared = commonPrefix(candidates)
-    if (shared.length > partial.length) setInput(`${prefix}${shared}`)
+    if (shared.length > partial.length) {
+      const nextInput = `${prefix}${shared}`
+      setInput(nextInput)
+      placeCaret(nextInput.length)
+    }
     append([{ text: candidates.join('  '), tone: 'blue' }])
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.ctrlKey && event.key.toLowerCase() === 'l') {
-      event.preventDefault()
-      setLines([])
+  function placeCaret(position: number) {
+    const next = Math.max(0, position)
+    setInputCaret(next)
+    window.requestAnimationFrame(() => {
+      inputRef.current?.focus()
+      inputRef.current?.setSelectionRange(next, next)
+    })
+  }
+
+  function replaceInput(nextInput: string, caret: number) {
+    setInput(nextInput)
+    setHistoryIndex(null)
+    placeCaret(caret)
+  }
+
+  function acceptAutosuggestion() {
+    if (!autosuggestionSuffix) return false
+    setInput(autosuggestion)
+    setHistoryIndex(null)
+    placeCaret(autosuggestion.length)
+    return true
+  }
+
+  function navigateHistory(direction: 'previous' | 'next') {
+    if (direction === 'previous') {
+      if (!history.length) return
+      const next =
+        historyIndex === null
+          ? history.length - 1
+          : Math.max(0, historyIndex - 1)
+      if (historyIndex === null) setHistoryDraft(input)
+      setHistoryIndex(next)
+      setInput(history[next])
+      placeCaret(history[next].length)
       return
     }
-    if (event.ctrlKey && event.key.toLowerCase() === 'c') {
+
+    if (historyIndex === null) return
+    const next = historyIndex + 1
+    const nextInput = next >= history.length ? historyDraft : history[next]
+    if (next >= history.length) setHistoryIndex(null)
+    else setHistoryIndex(next)
+    setInput(nextInput)
+    placeCaret(nextInput.length)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (handleSearchKeyDown(event)) return
+
+    const selectionStart = event.currentTarget.selectionStart ?? input.length
+    const selectionEnd = event.currentTarget.selectionEnd ?? selectionStart
+    const caretIsAtEnd =
+      selectionStart === input.length && selectionEnd === input.length
+    const isViNormal = inputMode === 'vi' && viCommandLine.mode === 'normal'
+
+    if (
+      !isViNormal &&
+      caretIsAtEnd &&
+      autosuggestionSuffix &&
+      (event.key === 'ArrowRight' || event.key === 'End') &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
+      event.preventDefault()
+      acceptAutosuggestion()
+      return
+    }
+
+    if (viCommandLine.handleKeyDown(event)) return
+
+    const controlKey = event.key.toLowerCase()
+    const isReadlineControl =
+      event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey
+
+    if (isReadlineControl && controlKey === 'l') {
+      event.preventDefault()
+      setLines([])
+      setShowBootOutput(false)
+      return
+    }
+    if (isReadlineControl && controlKey === 'c') {
       event.preventDefault()
       append([
         {
@@ -506,6 +427,67 @@ export function Terminal({
       setInput('')
       setInputScrollLeft(0)
       setHistoryIndex(null)
+      viCommandLine.resetAfterSubmit()
+      return
+    }
+    if (isReadlineControl && controlKey === 'd') {
+      event.preventDefault()
+      if (!input) {
+        router.push('/')
+        return
+      }
+
+      const start = event.currentTarget.selectionStart ?? input.length
+      const end = event.currentTarget.selectionEnd ?? start
+      if (start === input.length && end === start) return
+      replaceInput(
+        `${input.slice(0, start)}${input.slice(end > start ? end : start + 1)}`,
+        start,
+      )
+      return
+    }
+    if (isReadlineControl && controlKey === 'a') {
+      event.preventDefault()
+      placeCaret(0)
+      return
+    }
+    if (isReadlineControl && controlKey === 'e') {
+      event.preventDefault()
+      if (!caretIsAtEnd || !acceptAutosuggestion()) placeCaret(input.length)
+      return
+    }
+    if (isReadlineControl && controlKey === 'u') {
+      event.preventDefault()
+      const caret = event.currentTarget.selectionStart ?? input.length
+      replaceInput(input.slice(caret), 0)
+      return
+    }
+    if (isReadlineControl && controlKey === 'k') {
+      event.preventDefault()
+      const caret = event.currentTarget.selectionStart ?? input.length
+      replaceInput(input.slice(0, caret), caret)
+      return
+    }
+    if (isReadlineControl && controlKey === 'w') {
+      event.preventDefault()
+      const caret = event.currentTarget.selectionStart ?? input.length
+      const beforeCaret = input.slice(0, caret)
+      const match = beforeCaret.match(/\S+\s*$/)
+      const wordStart = match?.index ?? 0
+      replaceInput(
+        `${beforeCaret.slice(0, wordStart)}${input.slice(caret)}`,
+        wordStart,
+      )
+      return
+    }
+    if (isReadlineControl && controlKey === 'p') {
+      event.preventDefault()
+      navigateHistory('previous')
+      return
+    }
+    if (isReadlineControl && controlKey === 'n') {
+      event.preventDefault()
+      navigateHistory('next')
       return
     }
     if (event.key === 'Tab') {
@@ -515,27 +497,12 @@ export function Terminal({
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault()
-      if (!history.length) return
-      const next =
-        historyIndex === null
-          ? history.length - 1
-          : Math.max(0, historyIndex - 1)
-      if (historyIndex === null) setHistoryDraft(input)
-      setHistoryIndex(next)
-      setInput(history[next])
+      navigateHistory('previous')
       return
     }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      if (historyIndex === null) return
-      const next = historyIndex + 1
-      if (next >= history.length) {
-        setHistoryIndex(null)
-        setInput(historyDraft)
-      } else {
-        setHistoryIndex(next)
-        setInput(history[next])
-      }
+      navigateHistory('next')
     }
   }
 
@@ -552,113 +519,234 @@ export function Terminal({
     <section
       aria-label="Portfolio console"
       className="fixed inset-0 z-100 flex h-dvh flex-col overflow-hidden bg-[#0b0d0e] px-[max(1rem,env(safe-area-inset-left))] pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] font-mono text-[clamp(0.82rem,1.4vw,1rem)] leading-relaxed text-[#e7e5df]"
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => {
+        if (!vimFile) inputRef.current?.focus()
+      }}
     >
-      <div
-        ref={transcriptRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 wrap-break-word whitespace-pre-wrap"
-      >
-        <div role="log" aria-live="polite" aria-relevant="additions text">
-          {lines.map((line) => {
-            const commandMatch =
-              line.tone === 'command'
-                ? line.text.match(/^sathya@tadinada:(.+)\$ (.*)$/)
-                : null
-
-            return (
-              <div
-                key={line.id}
-                className={toneClasses[line.tone ?? 'default']}
-                style={
-                  line.tone === 'command' ? { marginTop: '0.75rem' } : undefined
-                }
-              >
-                {commandMatch ? (
-                  <>
-                    <span className="text-[#d4d4d0]">sathya@tadinada:</span>
-                    <span className="text-[#60a5fa]">{commandMatch[1]}</span>
-                    <span className="text-[#63d48b]">$ </span>
-                    {highlightedInput(commandMatch[2]).map((segment, index) => (
-                      <span
-                        key={index}
-                        className={
-                          segment.quote === 'matched'
-                            ? 'text-[#facc15]'
-                            : segment.quote === 'unmatched'
-                              ? 'text-[#ff7b72]'
-                              : undefined
-                        }
-                      >
-                        {segment.text}
-                      </span>
-                    ))}
-                  </>
-                ) : (
-                  line.text || '\u00a0'
-                )}
-              </div>
-            )
-          })}
-        </div>
-        <form
-          onSubmit={submit}
-          className="mt-3 flex min-w-0 items-baseline text-base sm:text-inherit"
+      {vimFile ? (
+        <VimViewer
+          path={vimFile.path}
+          content={vimFile.content}
+          onExit={() => {
+            setVimFile(null)
+            placeCaret(input.length)
+          }}
+        />
+      ) : (
+        <div
+          ref={transcriptRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 wrap-break-word whitespace-pre-wrap"
         >
-          <label htmlFor="console-input" className="sr-only">
-            Terminal command
-          </label>
-          <span className="shrink-0 text-[#63d48b]">
-            <span className="text-[#d4d4d0]">sathya@tadinada:</span>
-            <span className="text-[#60a5fa]">{displayPath(cwd)}</span>$&nbsp;
-          </span>
-          <div className="relative min-w-16 flex-1 overflow-hidden">
+          {showBootOutput && (
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-[#e7e5df]"
+              aria-live="polite"
+              aria-label="Console boot sequence"
+              className={isBooting ? undefined : 'mb-3'}
             >
-              <span
-                className="inline-block"
-                style={{ transform: `translateX(-${inputScrollLeft}px)` }}
-              >
-                {highlightedInput(input).map((segment, index) => (
+              {BOOT_SEQUENCE.slice(0, bootLineCount).map((line) => (
+                <div key={line.text}>
                   <span
-                    key={index}
                     className={
-                      segment.quote === 'matched'
-                        ? 'text-[#facc15]'
-                        : segment.quote === 'unmatched'
-                          ? 'text-[#ff7b72]'
-                          : undefined
+                      line.tone === 'success'
+                        ? 'text-[#63d48b]'
+                        : 'text-[#60a5fa]'
                     }
                   >
-                    {segment.text}
-                  </span>
-                ))}
-              </span>
+                    {line.prefix}
+                  </span>{' '}
+                  {line.text}
+                </div>
+              ))}
+              {isBooting && (
+                <div className="mt-3 text-[#a8a8a2]">
+                  Press any key, click, or tap to skip.
+                </div>
+              )}
             </div>
-            <input
-              ref={inputRef}
-              id="console-input"
-              value={input}
-              onChange={(event) => {
-                setInput(event.target.value)
-                setHistoryIndex(null)
-                if (!event.target.value) setInputScrollLeft(0)
-              }}
-              onScroll={(event) =>
-                setInputScrollLeft(event.currentTarget.scrollLeft)
-              }
-              onKeyDown={handleKeyDown}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="send"
-              className="relative w-full border-0 bg-transparent p-0 text-transparent caret-[#63d48b] outline-none selection:bg-blue-500/40 selection:text-transparent"
-            />
+          )}
+          <div role="log" aria-live="polite" aria-relevant="additions text">
+            {!isBooting &&
+              lines.map((line) => {
+                const commandMatch =
+                  line.tone === 'command'
+                    ? line.text.match(/^sathya@tadinada:(.+)\$ (.*)$/)
+                    : null
+
+                return (
+                  <div
+                    key={line.id}
+                    className={toneClasses[line.tone ?? 'default']}
+                    style={
+                      line.tone === 'command'
+                        ? { marginTop: '0.75rem' }
+                        : undefined
+                    }
+                  >
+                    {commandMatch ? (
+                      <>
+                        <span className="text-[#d4d4d0]">sathya@tadinada:</span>
+                        <span className="text-[#60a5fa]">
+                          {commandMatch[1]}
+                        </span>
+                        <span className="text-[#63d48b]">$ </span>
+                        {highlightedInput(commandMatch[2]).map(
+                          (segment, index) => (
+                            <span
+                              key={index}
+                              className={
+                                segment.quote === 'matched'
+                                  ? 'text-[#facc15]'
+                                  : segment.quote === 'unmatched'
+                                    ? 'text-[#ff7b72]'
+                                    : undefined
+                              }
+                            >
+                              {segment.text}
+                            </span>
+                          ),
+                        )}
+                      </>
+                    ) : (
+                      line.text || '\u00a0'
+                    )}
+                  </div>
+                )
+              })}
           </div>
-        </form>
-      </div>
+          {!isBooting && (
+            <form
+              onSubmit={submit}
+              className="mt-3 flex min-w-0 items-baseline text-base sm:text-inherit"
+            >
+              <label htmlFor="console-input" className="sr-only">
+                Terminal command
+              </label>
+              {historySearch ? (
+                <span className="shrink-0">
+                  <span
+                    className={
+                      historySearchFailed ? 'text-[#ff7b72]' : 'text-[#a8a8a2]'
+                    }
+                  >
+                    {historySearchFailed
+                      ? '(failed reverse-i-search)'
+                      : '(reverse-i-search)'}
+                  </span>
+                  <span className="text-[#e7e5df]">`</span>
+                  <span className="text-[#63d48b]">{historySearch.query}</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-[#63d48b] motion-safe:animate-pulse"
+                  >
+                    ▌
+                  </span>
+                  <span className="text-[#e7e5df]">&apos;: </span>
+                </span>
+              ) : (
+                <span className="shrink-0 text-[#63d48b]">
+                  {inputMode === 'vi' && (
+                    <span
+                      className={
+                        viCommandLine.mode === 'insert'
+                          ? 'text-[#60a5fa]'
+                          : 'text-[#fb923c]'
+                      }
+                    >
+                      [
+                      {viCommandLine.mode === 'insert'
+                        ? 'I'
+                        : `N${viCommandLine.commandBuffer ? ` ${viCommandLine.commandBuffer}` : ''}`}
+                      ]{' '}
+                    </span>
+                  )}
+                  <span className="text-[#d4d4d0]">sathya@tadinada:</span>
+                  <span className="text-[#60a5fa]">{displayPath(cwd)}</span>
+                  $&nbsp;
+                </span>
+              )}
+              <div className="relative min-w-16 flex-1 overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-[#e7e5df]"
+                >
+                  <span
+                    className="inline-block"
+                    style={{
+                      transform: `translateX(-${historySearch ? 0 : inputScrollLeft}px)`,
+                    }}
+                  >
+                    {historySearch ? (
+                      highlightedHistoryMatch(
+                        historySearchMatch,
+                        historySearch.query,
+                      )
+                    ) : inputMode === 'vi' &&
+                      viCommandLine.mode === 'normal' ? (
+                      highlightedViInput(input, inputCaret)
+                    ) : (
+                      <>
+                        {highlightedInput(input).map((segment, index) => (
+                          <span
+                            key={index}
+                            className={
+                              segment.quote === 'matched'
+                                ? 'text-[#facc15]'
+                                : segment.quote === 'unmatched'
+                                  ? 'text-[#ff7b72]'
+                                  : undefined
+                            }
+                          >
+                            {segment.text}
+                          </span>
+                        ))}
+                        {autosuggestionSuffix && (
+                          <span className="text-[#666b70]">
+                            {autosuggestionSuffix}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </span>
+                </div>
+                <input
+                  ref={inputRef}
+                  id="console-input"
+                  value={input}
+                  onChange={(event) => {
+                    if (historySearch) return
+                    setInput(event.target.value)
+                    setInputCaret(
+                      event.target.selectionStart ?? event.target.value.length,
+                    )
+                    setHistoryIndex(null)
+                    if (!event.target.value) setInputScrollLeft(0)
+                  }}
+                  onScroll={(event) =>
+                    setInputScrollLeft(event.currentTarget.scrollLeft)
+                  }
+                  onSelect={(event) =>
+                    setInputCaret(
+                      event.currentTarget.selectionStart ?? input.length,
+                    )
+                  }
+                  onKeyDown={handleKeyDown}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="send"
+                  aria-label={
+                    inputMode === 'vi'
+                      ? `Terminal command, Vi ${viCommandLine.mode} mode`
+                      : 'Terminal command'
+                  }
+                  className={`relative w-full border-0 bg-transparent p-0 text-transparent outline-none selection:bg-blue-500/40 selection:text-transparent ${historySearch || (inputMode === 'vi' && viCommandLine.mode === 'normal') ? 'caret-transparent' : 'caret-[#63d48b]'}`}
+                />
+              </div>
+            </form>
+          )}
+        </div>
+      )}
     </section>
   )
 }

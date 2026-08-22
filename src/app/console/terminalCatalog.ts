@@ -13,12 +13,16 @@ export type OutputLine = {
 }
 
 export type ParsedCommand = { args: string[] } | { error: string }
+export type ShellInputMode = 'emacs' | 'vi'
 
 export type CommandResult = {
   lines?: Array<{ text: string; tone?: Tone }>
   cwd?: string
   clear?: boolean
   casinoBalance?: number
+  vim?: { path: string; content: string }
+  navigation?: { href: string; external: boolean; client?: boolean }
+  inputMode?: ShellInputMode
 }
 
 export const HOME = '/home/sathya'
@@ -41,6 +45,7 @@ export const commands = [
   'tail',
   'tree',
   'which',
+  'set',
   'whoami',
   'echo',
   'flip',
@@ -51,6 +56,7 @@ export const commands = [
   'clear',
   'open',
   'neofetch',
+  'vim',
   'exit',
 ]
 
@@ -81,6 +87,12 @@ export const commandHelp: Record<string, string[]> = {
   tail: ['tail [-n count] <file...>', 'Print the last lines of files.'],
   tree: ['tree [path]', 'Display a virtual directory hierarchy.'],
   which: ['which <command...>', 'Identify supported console built-ins.'],
+  set: [
+    'set -o <vi|emacs>',
+    'Select Vi or Emacs-style command-line editing for this visit.',
+    'Vi mode: Escape enters [N]; i/a/I/A insert; h/l/w/b/e move; j/k browse history.',
+    'Use x/X/D/C/s/r to edit, u to undo, and p/P to paste deleted text.',
+  ],
   whoami: ['whoami', 'Print the current virtual user.'],
   echo: ['echo [text]', 'Print parsed arguments separated by spaces.'],
   flip: ['flip', 'Flip a coin without placing a wager.'],
@@ -100,6 +112,12 @@ export const commandHelp: Record<string, string[]> = {
     'Open an allowlisted route or link: home, about, projects, blog, contact, website, github, linkedin, x, twitter, instagram, mastodon, email, or resume-pdf.',
   ],
   neofetch: ['neofetch', 'Display a small portfolio system profile.'],
+  vim: [
+    'vim <file>',
+    'Open a virtual text file in a read-only Vim viewer.',
+    'Inside Vim, press ? to see navigation and search controls.',
+  ],
+  vi: ['vi <file>', 'Alias for vim.'],
   exit: ['exit', 'Return to the portfolio home page.'],
   casino: [
     'casino [balance|bet <credits> coin <heads|tails>|bet <credits> roulette <red|black|green|0-36>|reset]',

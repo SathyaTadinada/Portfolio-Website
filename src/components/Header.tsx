@@ -136,8 +136,8 @@ function NavItem({
         className={clsx(
           'group relative block px-3 py-2 transition',
           isActive
-            ? 'text-blue-500 dark:text-blue-400' // active tab color (light mode, dark mode)
-            : 'hover:text-blue-300 dark:hover:text-blue-200', // hover tab color (light mode, dark mode)
+            ? 'text-blue-600 dark:text-blue-400' // active tab color (light mode, dark mode)
+            : 'hover:text-zinc-950 dark:hover:text-white', // hover tab color (light mode, dark mode)
         )}
       >
         <span
@@ -250,6 +250,7 @@ function Avatar({
     <Link
       href="/"
       aria-label="Home"
+      data-console-trigger
       className={clsx(className, 'pointer-events-auto')}
       {...props}
     >
