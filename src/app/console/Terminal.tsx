@@ -33,7 +33,7 @@ import { useViCommandLine } from './useViCommandLine'
 import { VimViewer } from './VimViewer'
 
 const BOOT_SEQUENCE = [
-  { prefix: '::', text: 'Portfolio Console BIOS 1.0', tone: 'blue' },
+  { prefix: '::', text: 'BIOS 1.0', tone: 'blue' },
   { prefix: '[ OK ]', text: 'Browser runtime initialized', tone: 'success' },
   {
     prefix: '[ OK ]',

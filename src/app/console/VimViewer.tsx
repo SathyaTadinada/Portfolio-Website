@@ -415,7 +415,10 @@ export function VimViewer({
     } else if (event.key === '$') {
       event.preventDefault()
       const targetLine = Math.min(lines.length - 1, cursor.line + count() - 1)
-      moveTo({ line: targetLine, column: lines[targetLine].length })
+      moveTo({
+        line: targetLine,
+        column: Math.max(0, lines[targetLine].length - 1),
+      })
     } else if (['w', 'b', 'e'].includes(event.key)) {
       event.preventDefault()
       moveTo(

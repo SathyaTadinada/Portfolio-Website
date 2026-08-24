@@ -115,19 +115,19 @@ export function dispatchCommand({
         const help = commandHelp[target]
         return help
           ? {
-              lines: help.map((text, index) => ({
-                text,
-                tone: index === 0 ? 'success' : 'default',
-              })),
-            }
+            lines: help.map((text, index) => ({
+              text,
+              tone: index === 0 ? 'success' : 'default',
+            })),
+          }
           : {
-              lines: [
-                {
-                  text: `${command}: no help for '${target}'`,
-                  tone: 'error',
-                },
-              ],
-            }
+            lines: [
+              {
+                text: `${command}: no help for '${target}'`,
+                tone: 'error',
+              },
+            ],
+          }
       }
       return {
         lines: [
@@ -264,7 +264,7 @@ export function dispatchCommand({
       return {
         lines: args.map((entry) =>
           commands.includes(entry) ||
-          ['casino', 'vi', 'rm', 'rmdir', 'chmod', 'sudo'].includes(entry)
+            ['casino', 'vi', 'rm', 'rmdir', 'chmod', 'sudo'].includes(entry)
             ? { text: `${entry}: console built-in`, tone: 'success' }
             : { text: `${entry} not found`, tone: 'error' },
         ),
@@ -275,13 +275,13 @@ export function dispatchCommand({
       return args.length
         ? { lines: [{ text: 'flip: no arguments expected', tone: 'error' }] }
         : {
-            lines: [
-              {
-                text: `Coin flip: ${Math.random() < 0.5 ? 'heads' : 'tails'}`,
-                tone: 'success',
-              },
-            ],
-          }
+          lines: [
+            {
+              text: `Coin flip: ${Math.random() < 0.5 ? 'heads' : 'tails'}`,
+              tone: 'success',
+            },
+          ],
+        }
     case 'roll':
       return args.length > 1
         ? { lines: [{ text: 'roll: too many arguments', tone: 'error' }] }
@@ -351,10 +351,10 @@ export function dispatchCommand({
         lines: [
           { text: '    ______       sathya@tadinada', tone: 'success' },
           { text: '   / ____/       ----------------' },
-          { text: '  / /___         OS: Portfolio Console' },
-          { text: '  \\___  \\        Role: M.S. CS Student' },
-          { text: '  ____/ /        Location: Salt Lake City, UT' },
-          { text: ' /_____/         Shell: read-only web terminal' },
+          { text: '  / /___         Site: tadinada.com' },
+          { text: '  \\___  \\        Page: /console' },
+          { text: '  ____/ /        Project: Portfolio Website' },
+          { text: ' /_____/         Mode: read-only' },
         ],
       }
     case 'vim':
