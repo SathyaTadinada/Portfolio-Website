@@ -2,7 +2,6 @@
 
 import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
 import { Archive, ArrowLeft, ArrowUp, BookOpen, FileText, Gamepad2, Globe, Mic2, Music2, SquarePlay } from 'lucide-react'
 
@@ -378,7 +377,6 @@ export function ArticleLayout({
   article: ArticleWithSlug
   children: React.ReactNode
 }) {
-  let router = useRouter()
   let { previousPathname } = useContext(AppContext)
 
   return (
@@ -386,9 +384,8 @@ export function ArticleLayout({
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-y-10 xl:grid-cols-[minmax(0,42rem)_14rem] xl:justify-center xl:gap-x-12">
         <div className="relative mx-auto w-full max-w-2xl min-w-0 xl:mx-0">
           {previousPathname && (
-            <button
-              type="button"
-              onClick={() => router.back()}
+            <Link
+              href="/blog"
               aria-label="Go back to blogs"
               className={clsx(
                 articleIconButtonClassName,
@@ -396,7 +393,7 @@ export function ArticleLayout({
               )}
             >
               <ArrowLeft className="h-4 w-4 stroke-zinc-500 transition group-hover:stroke-zinc-700 dark:stroke-zinc-500 dark:group-hover:stroke-zinc-400" />
-            </button>
+            </Link>
           )}
           <article>
             <header className="flex flex-col">
