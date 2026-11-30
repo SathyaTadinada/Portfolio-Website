@@ -10,6 +10,8 @@ import YouTube from '@/components/YouTube'
 type ImgProps = ComponentPropsWithoutRef<'img'> & { src: string }
 type CaptionedImageProps = ImageProps & { caption?: ReactNode }
 
+const smallPrintClassName = 'text-sm italic text-zinc-500 dark:text-zinc-400'
+
 function CaptionedImage({ caption, className, ...props }: CaptionedImageProps) {
   let image = (
     <NextImage
@@ -24,10 +26,20 @@ function CaptionedImage({ caption, className, ...props }: CaptionedImageProps) {
   return (
     <figure>
       {image}
-      <figcaption className="mt-3 text-center text-sm text-zinc-500 italic dark:text-zinc-400">
+      <figcaption className={`mt-3 text-center ${smallPrintClassName}`}>
         {caption}
       </figcaption>
     </figure>
+  )
+}
+
+function SmallPrint({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className={`my-[1.25em] first:mt-0 last:mb-0 *:first:mt-0 *:last:mb-0 ${smallPrintClassName}`}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -42,6 +54,7 @@ const components = {
   ),
 
   Image: CaptionedImage,
+  SmallPrint,
 
   img: ({ src, alt = '', width, height, className, ...rest }: ImgProps) => (
     <NextImage

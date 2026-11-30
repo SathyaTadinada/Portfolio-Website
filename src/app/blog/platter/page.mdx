@@ -1,0 +1,193 @@
+import { createElement } from 'react'
+import { ArticleLayout } from '@/components/ArticleLayout'
+import platter from './platter.png'
+import desktop_tour from './desktop-tour.gif'
+import collection from './collection.webp'
+import record_page from './desktop-record.webp'
+import value_stats from './desktop-stats.webp'
+import listening_stats from './desktop-listening.webp'
+import batch from './desktop-batch.webp'
+import runout from './desktop-runout.webp'
+
+export const article = {
+  author: 'Sathya Tadinada',
+  date: '2026-10-24',
+  title: 'Platter: A Better Way to Catalog Your Records',
+  description:
+    'Platter is a free, open-source web app I built for cataloguing vinyl records, tracking their value, and logging plays.',
+  readingMinutes: 15,
+  tags: [
+    'typescript',
+    'vinyl',
+    'discogs',
+    'open-source',
+    'pwa',
+  ],
+}
+
+export default function Page({ children }) {
+  return createElement(ArticleLayout, { article }, children)
+}
+
+<Image
+  src={platter}
+  alt="The Platter logo and the tagline “Scan your records into Discogs.” next to a phone showing a grid of album covers"
+  loading="eager"
+/>
+
+I've been collecting vinyl records for just under a year now, but the "art" of curating a personalized physical media collection has been a very fruitful endeavor to say the least. I've acquired just over 50 records so far (which I understand might not be much to the connoisseurs out there), but it's big enough that it's become hard to both keep track of which albums I own and also which albums I find myself listening to more often. [Discogs](https://www.discogs.com) seemed like an obvious place to keep track of everything. It knows about basically every pressing of every record ever made and it's where general marketplace prices come from (and, hypothetically of course, if you feel guilty about spending so much money on records, it can also tell you how much your collection has appreciated over time). 
+
+However, actually using Discogs is its own Herculean ordeal. For starters, adding a record to your collection goes like this: search for it, scroll through a pile of pressings that all look the same, pick one (after hoping you chose correctly), add it to your collection, and then separately go through and fill in the conditions and other metadata you wish to store about it. And _maybe_ that's fine for a singular record, but if you've got a stack of them? Good luck. Discogs can also happily export your collection as a CSV, but it doesn't allow you to import a collection by uploading a file (thanks, Discogs?), and forget about being able to easily keep track of other "dynamic" statistics (like, hypothetically of course, how many times you've listened to _A Very 1999 Christmas_).
+
+So, I built [Platter](https://platter.tadinada.com/) as a solution to all these problems. At a high level, the app lets you scan a record's barcode to bring up a menu for identifying which specific pressing you're holding, and then it goes into your Discogs collection alongside its condition, price, rating, and other metadata you might find helpful to tag your records with. It also lets you keep track of analytics you may be interested in, like price differences over time, listening history, most/least played records, needle longevity, etc. If you'd rather skip reading below and play around with the app, [the demo](https://platter.tadinada.com/?demo) has a sample collection and doesn't require a Discogs account or any other setup.
+
+<SmallPrint>
+(Side note: the devil on my shoulder was telling me to remove the "e" from Platter so it looks more like a modern SaaS product, but I resisted.)
+</SmallPrint>
+
+<Image
+  src={desktop_tour}
+  alt="Animated tour of the Platter demo on a wide screen: scrolling the collection grid, opening a record page, then switching to the Stats tab"
+/>
+
+## Side A: The Hits
+
+In my opinion, the easiest way to explain the Platter workflow is to follow a couple of records from the store to your turntable. Let's say one of the records you bought happened to be a copy of a [random single that has no meaningful relevance](https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up).
+
+### Scanning
+
+This one's pretty self-explanatory. Find the barcode located somewhere on the record sleeve (either on the sleeve itself or on the hype sticker), and scan it with your phone's camera. Platter will then look up the barcode on Discogs and bring up a list of all the releases that match it. If Discogs doesn't recognize the barcode, Platter also checks [MusicBrainz](https://musicbrainz.org/) and the [Cover Art Archive](https://coverartarchive.org/).
+
+Here, after scanning, the app would show that this particular random single has a barcode of `5 012394 144777`, a catalog number of `PB 41447`, and other information relevant to your particular copy of the record. (Remember that barcode, we'll come back to that later.)
+
+The keen reader might point out that Discogs already has a barcode scanner built into its mobile app, so why not just use that? Well, speaking from experience, it's very difficult to come back home from a record store with just _one_ record. So let's say you also walked out with the _Undertale_ OST and your favorite Taylor Swift album. But wait, Discogs doesn't really let you scan multiple barcodes in a row. That's where we'll use Platter's **Batch mode**, which lets you scan a whole stack of records back to back and then review everything at the end. Scans also queue up even when you're offline, so if you're in an underground basement record store that hasn't seen sunlight or any technological advancements (in the form of internet connectivity) since the 70s, you can still scan the records and let Platter look them all up once you're back online. Details like the condition, price, store, and date can also be set once for the whole batch (since a stack from the same trip usually shares most of that anyway).
+
+<Image
+  src={batch}
+  alt="Platter's Batch screen in dark mode on a wide screen, with three scanned records ready to add, a purchase date, store, and location shared by all of them, and an Add 3 to collection button with a crate picker"
+/>
+
+### Deliberating
+
+Remember that barcode we saw earlier? Well, it turns out eight different releases share it (different countries, different pressing plants, represses that look identical from the outside, and so on), and you've got two other records with the same problem. So which pressings do you actually own?
+
+The way collectors tell them apart is the **runout** (also called "dead wax"), the strip of blank vinyl between the last track and the label where the plant etches or stamps its matrix numbers. Platter lets you type in what's etched there (or the catalog number, usually on the spine of the sleeve) and narrows the list down to the pressings that match. Squinting at tiny scratched-in text while tilting a record under a lamp isn't very fun, though, so you can also take a photo of either one and have it read the text for you. All of that happens on your device with [Tesseract](https://github.com/naptha/tesseract.js), so I can't sell any of your data (despite the devil on my shoulder wanting otherwise).
+
+If you don't have the runout or catalog number, you could always look up the artist and/or title manually, but I don't want to hear any complaints when you find yourself scrolling through fifty different editions of a Taylor Swift album (ask me how I know). And if you don't have that either... are you sure you even have a record?
+
+<Image
+  src={runout}
+  alt="Platter's results for the barcode 5 012394 144777 in dark mode on a wide screen, showing that 8 releases share it, with a Match by runout panel where part of the Side A runout has been typed in, and the UK pressing of Never Gonna Give You Up marked as a strong match above weaker matches"
+/>
+
+Before anything gets added, Platter also gives you a heads-up about anything you'd probably want to know, things like if it's already in your collection, if you own a different pressing of the same album, if it's on your wantlist, or if you accidentally scanned the same record twice in one batch.
+
+### Organizing
+
+So, you've picked the right pressings for your records and added them to your collection. What next?
+
+Once they're in, the records show up in your collection as either a grid of covers or a list. The collection tab has functionality for searching, sorting, and filtering by crate, format, genre, style, decade, rating, and any other custom fields you've set up on Discogs. (**Crates** are just Discogs folders, but they sound more ✨ whimsical ✨.)
+
+There's one small thing that might not work exactly as you expect, but hear me out for a second. Suppose you just purchased Pink Floyd's _The Dark Side of the Moon_ on a 50th anniversary reissue. You enter your record into Platter, and you decide to filter your collection to only show 70s albums (if you're feeling particularly "vintage" that day). Imagine your _shock_ and _dismay_ when you realize that your copy of _The Dark Side of the Moon_ doesn't show up! This is because Discogs lists the release year of that particular pressing as 2023, not 1973. Platter solves this by looking up the original release year in the background so that your decades filter works as you'd expect, while the record page still shows your pressing's year too.
+
+For bigger cleanups and rearranging, there's a select mode where you can pick a bunch of records and move them, edit their fields all at once, export them, or remove them. Bulk edits only write the fields that actually changed and skip records that already have the new value ([Side B](#side-b-deep-cuts) gets into why that matters). If you're coming from a spreadsheet, want a backup, or want to share your collection with someone else, `Settings > Your Data` has Discogs CSV import and export, plus a backup of everything Platter keeps locally.
+
+<Image
+  src={collection}
+  alt="Platter on a phone showing the collection as a two-column grid of album covers, with a search bar, a Recently added sort button, and a Filters button above it"
+  className="mx-auto max-w-xs"
+/>
+
+Each record gets its own page with the tracklist, identifiers, your copy's condition and location, and links to the album on streaming services. If you don't love the default cover that Discogs has, you can pick a different one from the release's photos. There's also a share card if you want to show off a record to your friends (with a disclaimer that if you're a record collector, how many friends do you really have, anyway?).
+
+<Image
+  src={record_page}
+  alt="A Platter record page for Pet Sounds by The Beach Boys on a wide screen, with the cover and tracklist on the left and release details, a Log a play button, streaming links, and the copy's condition and location on the right"
+/>
+
+### Tracking
+
+{/* TODO(you): check this is true for you, or say why you wanted play tracking. */}
+
+This is the part I personally wanted the most. Hitting **Log a play** on a record page counts a listen. There's also a **Play mode** in the scanner, so you can scan the record while you're pulling it out of the sleeve and it gets logged and shown as Now Playing. If you scan something you don't own yet (a friend's copy, maybe), it can add it and log the play in one go.
+
+The Listening side of the Stats tab shows what you play the most, what you've played recently, and (my favorite, and the most guilt-inducing) every record you haven't touched in over a year. If you use [ListenBrainz](https://listenbrainz.org), Platter can scrobble your plays there too. It waits a little before sending them, so you can undo a play you logged by accident without it showing up in your history forever.
+
+<Image
+  src={listening_stats}
+  alt="The Listening view of Platter's Stats tab in dark mode on a wide screen, showing play counts, a bar chart of plays by month, the most played records, recently played records, and records not played in a year"
+/>
+
+### Valuing
+
+Platter pulls Discogs marketplace prices for every record and keeps a history of them, so you can see your collection's value over time (and scrub across the chart to see what it was on a specific day). **Paid vs. now** compares what you spent on each record with what it would sell for today, along with the biggest gains and drops. When Discogs doesn't have a suggested price for something, Platter falls back to the lowest current listing, which isn't perfect but beats leaving a hole in the total.
+
+There are also charts for price ranges, value by genre, how much you spent each month (which I'd recommend not looking at too closely), and a few others. You pick which ones show up and drag them into whatever order you want.
+
+<Image
+  src={value_stats}
+  alt="The Value view of Platter's Stats tab on a wide screen, showing an estimated collection value, a bar chart of money spent by month, the most valuable records, and paid vs. now with the biggest gains and drops"
+/>
+
+<SmallPrint>
+  [♫ Please turn me over ♫](https://en.wikipedia.org/wiki/Mr._Blue_Sky#:~:text=as%20the%20phrase%20%22-,please%20turn%20me%20over,-%22%20at%20the%20end)
+</SmallPrint>
+
+## Side B: Deep Cuts
+
+Flip the record over and this is how it actually works.
+
+### Got Servers?
+
+Platter doesn't have a database. Your collection, wantlist, prices, and play history all live in your browser (in IndexedDB, through [Dexie](https://dexie.org)), and the app talks to `api.discogs.com` directly. I never see your data, because there's nowhere on my end for it to go.
+
+The one thing that can't happen in the browser is signing in. "Log in with Discogs" uses OAuth 1.0a, which needs an app secret, and you can't put a secret in JavaScript that anyone can open up and read. So there's a small Cloudflare Worker (under 200 lines) whose entire job is signing those requests. The browser still sends them itself, and the Worker never sees anything from your collection. If you'd rather leave it out completely, you can sign in with a Discogs personal access token instead, which skips the Worker altogether.
+
+{/* TODO(you): confirm the "free forever" reasoning is actually why you went this way. */}
+
+A big part of why it's built like this is that I wanted it to cost nothing to run. A server means paying for a server, and a database means keeping one alive and backed up. Fitting everything into Cloudflare's free tier was a constraint I set from the start, and most of the rest of this section is a consequence of it.
+
+It's also a PWA, so you can install it to your phone's home screen and it behaves pretty much like a regular app. The demo is the exact same app running against a fake backend with a sample collection, so every feature works without an account. For anyone curious about the stack, it's React 19, TypeScript, Vite, and Tailwind on the frontend, with Workbox handling the service worker and [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) reading barcodes.
+
+### Thanks, Discogs.
+
+Not having a server is great until you remember that the server is usually where you'd handle things like rate limiting. Discogs allows 60 requests a minute per IP address, and every copy of Platter has to stay under that on its own. Each one runs a limiter capped at 55, which leaves a little headroom. Background work (refreshing prices, looking up original years) only gets about 60% of that, and it backs off whenever you're actually doing something. Bulk actions and batches pause it entirely, which is also why bulk edits go out of their way to skip records that don't need changing.
+
+Things got weird once I started actually hitting that limit. When Discogs rate-limits you, it sends back a 429 without CORS headers, so the browser isn't allowed to read the response, and it looks exactly like a network error. For a while, Platter thought it had gone offline every time it got rate limited. Now it retries those failures as long as the device says it still has a connection.
+
+Signing in had its own problems. The first version ran the whole OAuth handshake inside the Worker, which seemed like the obvious place for it. But Workers send requests from Cloudflare's shared IPs, which plenty of other people are also using to talk to Discogs, so sign-in started getting rate limited before I'd made a single request. The fix was to have the browser send those requests and have the Worker only compute the signatures. Then it turned out Discogs returns a 500 on the CORS preflight for its token endpoints, so the signatures couldn't go in a header and had to go in the query string instead.
+
+The Discogs API terms shaped a lot of the design, too. Data you show can't be more than six hours old, so that's how often prices refresh. Every page with Discogs data needs a credit ("Data provided by Discogs."), plus the disclaimer at the bottom of this post. Some data, like prices and images, can't be passed along to anyone else, which affected what goes into the CSV export. On the other hand, release dates and barcodes are public domain (CC0), so Platter can hold onto those longer. Album years are cached for a month and stick around after signing out, and barcodes get remembered as releases load, so scanning a record Platter has already seen doesn't need a single request.
+
+### TODO
+
+A lot of the polish work was convincing a website to stop acting like a website.
+
+The best (worst) example was iOS 26. When Platter was installed to the home screen, the translucent status bar left a gap under the tab bar at the bottom of the screen. The fix was changing one meta tag. Getting that fix onto anyone's phone was a different story. iOS reads that setting from the page the app loads at launch, and the service worker was serving a cached copy of that page, so installed copies kept launching with the old setting no matter what I deployed. I had to switch the service worker to load the page from the network first (and only fall back to the cache when offline) before the actual fix could reach anyone.
+
+Navigation took more work than I expected too. Each tab keeps its own Back history like a native app, so going Back on the Search tab walks back through your searches instead of dumping you wherever you last were in your collection. The app also scrolls inside its own container rather than the page itself, which means the browser's built-in scroll restoration doesn't help, so Platter saves and restores the scroll position for every history entry by hand.
+
+On the security side, Platter ships with a strict Content Security Policy that requires Trusted Types, so nothing can inject raw HTML or scripts into the page. That's great right up until a library needs to do exactly that. Tesseract loads its OCR engine inside a web worker with `importScripts`, which the policy blocks, so the OCR files get their own, narrower policy.
+
+## Liner Notes
+
+{/*
+  TODO(you): this section should be the most "you" part of the post. Some
+  prompts:
+  - How you actually use it day to day with your ~50 records. Batch after a
+    store trip? Play mode every time you put something on?
+  - Anything that surprised you once your real collection was in it (most
+    played, the "not played in a year" list, what something turned out to be
+    worth).
+  - Anything you'd change or do differently.
+*/}
+
+Since I first wrote this, a few more things have made it in: tracking records you've lent out (and who has them), a picker for when you can't decide what to put on that favors records you haven't played in a while, a running count of hours on your stylus, a year in review, a shop mode for scanning while you're digging through bins, wantlist prices, and a printable report of your collection for insurance. {/* TODO(you): either keep this paragraph and bump the date, or move these into Side A. */}
+
+{/* TODO(you): what's next, if anything. */}
+
+## Extra Info
+
+Platter is released under the MIT license. The source is on [GitHub](https://github.com/SathyaTadinada/platter), the app is live at [platter.tadinada.com](https://platter.tadinada.com), and [the demo](https://platter.tadinada.com/?demo) is there if you want to try it without a Discogs account. If you'd like to run your own copy, the README walks through self-hosting it on Cloudflare's free tier.
+
+<SmallPrint>Disclaimer: This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.</SmallPrint>

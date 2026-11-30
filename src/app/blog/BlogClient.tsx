@@ -361,8 +361,10 @@ export default function BlogClient({
 
   return (
     <SimpleLayout
-      title="Writing on technology, life, and more."
-      intro="All of my thoughts on tech news, programming, life events, announcements, and other things, collected in chronological order."
+      // title="Writing on technology, life, and more."
+      // intro="All of my thoughts on tech news, programming, life events, announcements, and other things, collected in chronological order."
+      title="The D1 Yapper"
+      intro="Observe my rebuttal."
       gapClass="mt-12 sm:mt-8"
     >
       <div

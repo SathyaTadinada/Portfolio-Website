@@ -35,10 +35,14 @@ export default {
               borderWidth: '1px',
               borderColor: theme('colors.zinc.300 / 0.6'),
               fontWeight: '500',
-              whiteSpace: 'nowrap',
+              display: 'inline-block', // keep short chips whole, wrap long ones inside the box
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+              boxDecorationBreak: 'clone',
+              WebkitBoxDecorationBreak: 'clone',
             },
-            ':where(code):not(:where(pre code))::before': { content: '""' },
-            ':where(code):not(:where(pre code))::after': { content: '""' },
+            ':where(code):not(:where(pre code))::before': { content: 'none' },
+            ':where(code):not(:where(pre code))::after': { content: 'none' },
             'a :where(code):not(:where(pre code))': {
               color: theme('colors.blue.500'),
             },
