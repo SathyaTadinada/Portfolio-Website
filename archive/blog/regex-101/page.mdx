@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { ArticleLayout } from '@/components/ArticleLayout'
 import regexDiagram from './planetaria-design-system.png'
 
@@ -13,7 +14,7 @@ export const article = {
 }
 
 export default function Page({ children }) {
-  return <ArticleLayout article={article}>{children}</ArticleLayout>
+  return createElement(ArticleLayout, { article }, children)
 }
 
 Regular expressions (regex) have a reputation for looking like arcane symbols from a hacker movie.
