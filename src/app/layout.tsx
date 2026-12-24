@@ -2,6 +2,7 @@ import { type Metadata, type Viewport } from 'next'
 
 import { Providers } from '@/app/providers'
 import { Layout } from '@/components/Layout'
+import { siteImage } from '@/lib/articleMetadata'
 
 import 'katex/dist/katex.min.css'
 import '@/styles/tailwind.css'
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     default: 'Sathya Tadinada: Personal Portfolio',
   },
   description:
-    'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
+    'I’m Sathya Tadinada, a software developer and computer science master’s student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
   alternates: {
     canonical: '/',
     types: {
@@ -38,15 +39,17 @@ export const metadata: Metadata = {
     type: 'website',
     title: 'Sathya Tadinada: Personal Portfolio',
     description:
-      'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
+      'I’m Sathya Tadinada, a software developer and computer science master’s student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
     url: '/',
     siteName: 'Sathya Tadinada',
+    images: [siteImage],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
+    images: [siteImage],
     title: 'Sathya Tadinada: Personal Portfolio',
     description:
-      'I’m Sathya Tadinada, a software developer and college student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
+      'I’m Sathya Tadinada, a software developer and computer science master’s student based in Salt Lake City. I’m excited to grow my skills in the tech field and make a positive impact through my work.',
   },
   icons: {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],

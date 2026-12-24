@@ -303,9 +303,9 @@ export default async function Home() {
             Hey, I&rsquo;m Sathya! <span className="wave-emoji">👋</span>
           </h1>
           <p className="mt-6 text-base text-zinc-600 dark:text-zinc-400">
-            An avid software developer and college student based in Salt Lake
-            City. I am excited to contribute to the tech industry and make a
-            positive impact through my work.
+            An avid software developer and computer science master&rsquo;s
+            student based in Salt Lake City. I am excited to contribute to the
+            tech industry and make a positive impact through my work.
           </p>
           <div className="mt-6 flex gap-6">
             <SocialLink

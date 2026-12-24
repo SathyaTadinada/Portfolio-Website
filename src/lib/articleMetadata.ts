@@ -14,6 +14,14 @@ interface PageMetadataOptions {
   pathname: string
 }
 
+// the link preview for every page that isn’t a blog post with its own
+export const siteImage = {
+  url: '/preview.png',
+  width: 1200,
+  height: 630,
+  alt: 'Sathya Tadinada, software developer and computer science master’s student',
+}
+
 export function createPageMetadata({
   title,
   description,
@@ -31,11 +39,13 @@ export function createPageMetadata({
       description,
       url: pathname,
       siteName: 'Sathya Tadinada',
+      images: [siteImage],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title,
       description,
+      images: [siteImage],
     },
   }
 }
