@@ -89,11 +89,17 @@ function ContactCard({
       <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md ring-1 shadow-zinc-800/5 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
         <Image src={contact.logo} alt="" className="h-8 w-8" unoptimized />
       </div>
-      <h2 className="mt-4 text-base font-semibold text-zinc-800 dark:text-zinc-100">
-        <Card.Link href={contact.link.href} target="_blank" rel="noreferrer">
+      <h3 className="mt-4 text-base font-semibold text-zinc-800 dark:text-zinc-100">
+        <Card.Link
+          href={contact.link.href}
+          {...(!contact.link.href.startsWith('mailto:') && {
+            target: '_blank',
+            rel: 'noreferrer',
+          })}
+        >
           {contact.name}
         </Card.Link>
-      </h2>
+      </h3>
       <Card.Description>{contact.description}</Card.Description>
       <p className="relative z-10 mt-3 flex items-center gap-2 text-sm font-medium text-zinc-400 transition group-hover:text-blue-500 dark:text-zinc-200">
         <ChevronRight
@@ -132,9 +138,9 @@ export default function Contact() {
     >
       <div className="space-y-10">
         <div>
-          <h3 className="mb-6 text-sm font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
+          <h2 className="mb-6 text-sm font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
             Primary Contact Methods
-          </h3>
+          </h2>
           <ul
             role="list"
             className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2"
@@ -148,9 +154,9 @@ export default function Contact() {
         <div className="border-t border-dashed border-zinc-100 dark:border-zinc-700/40" />
 
         <div>
-          <h3 className="mb-6 text-sm font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
+          <h2 className="mb-6 text-sm font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
             Other Profiles
-          </h3>
+          </h2>
           <ul
             role="list"
             className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-4"
