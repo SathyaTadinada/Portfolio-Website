@@ -64,7 +64,7 @@
 <h2>What Comes Next</h2>
 <p>The plugin ecosystem is where I see the most room to grow. Right now, discovering and installing plugins requires some manual effort. A marketplace built into the app would make extensibility much more accessible, and the existing plugin architecture should make that relatively straightforward to build on top of.</p>
 <p>On the backend, we initially thought it might be worth considering Rewriting It In Rust™ (for more reasons than just the meme). However, after looking into Rust asynchronous programming and benchmarking some of the more intensive operations, we concluded that Go's performance and convenience was much better for us, and the development speed and ecosystem familiarity it offered were more valuable for this project. So that won't happen (until a very avid Rust fan inevitably rewrites it anyway).</p>
-<p>FreezeTag is released under the MIT open-source license. You can view the source code on <a href="https://github.com/FreezeTagPhoto/FreezeTag">GitHub</a> and the app itself will be available on <a href="https://hub.docker.com/r/freezetag/freezetag">Docker Hub</a> for easy deployment.</p>
+<p>FreezeTag is released under the MIT open-source license. You can view the source code on <a href="https://github.com/FreezeTagPhoto/FreezeTag">GitHub</a> and the app itself will be available on Docker Hub for easy deployment.</p>
 <hr>
 <p>If you want the full picture on design decisions and architecture, my honors thesis is embedded below. It's typeset in <a href="https://typst.app/">Typst</a> and its source is on <a href="https://github.com/SathyaTadinada/Undergraduate-Thesis">GitHub</a>.</p>
 <p><a href="https://tadinada.com/thesis.pdf">FreezeTag Undergraduate Thesis</a></p>
