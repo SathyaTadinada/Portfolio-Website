@@ -41,3 +41,8 @@ next-env.d.ts
 # blog posts
 /public/blog/
 /.blog-post-template/
+
+# notes
+*.md
+!README.md
+!LICENSE.md
