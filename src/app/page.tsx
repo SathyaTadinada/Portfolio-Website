@@ -23,11 +23,11 @@ import {
   DownloadIcon,
 } from 'lucide-react'
 
-import image1 from '@/images/photos/capitol.jpg'
-import image2 from '@/images/photos/bell-canyon.jpg'
-import image3 from '@/images/photos/crocodile.jpg'
-import image4 from '@/images/photos/santa-barbara-beach.jpg'
-import image5 from '@/images/photos/tulip-festival.jpg'
+import image1 from '@/images/photos/capitol.webp'
+import image2 from '@/images/photos/bell-canyon.webp'
+import image3 from '@/images/photos/crocodile.webp'
+import image4 from '@/images/photos/santa-barbara-beach.webp'
+import image5 from '@/images/photos/tulip-festival.webp'
 import { education } from '@/data/education'
 import { experiences } from '@/data/experience'
 import { type ArticleWithSlug, getAllArticles } from '@/lib/articles'
