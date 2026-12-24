@@ -21,6 +21,16 @@ export type OpenTarget = {
 
 const projects = [
   {
+    filename: 'platter.txt',
+    title: 'Platter: Vinyl Cataloging App for Discogs',
+    meta: 'TypeScript, React, Cloudflare Workers, IndexedDB, OAuth 1.0a · Oct. 2026 – Present',
+    bullets: [
+      'Built and shipped an open-source, installable web app that scans record barcodes into a Discogs collection, with offline batch scanning, value tracking, and listening stats.',
+      'Kept every user under Discogs’ 60-requests-per-minute limit with a sliding-window rate limiter, background work that yields to user actions, and on-device caching.',
+      'Identified pressings on-device by reading runout etchings and spines with Tesseract.js OCR and decoding barcodes with ZXing (WebAssembly).',
+    ],
+  },
+  {
     filename: 'freezetag.txt',
     title: 'FreezeTag: Self-Hosted Image Tagging Platform',
     meta: 'Go, Next.js, TypeScript, Python, REST APIs · Aug. 2025 – Present',

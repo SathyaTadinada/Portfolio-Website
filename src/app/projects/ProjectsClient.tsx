@@ -10,6 +10,7 @@ import { SimpleLayout } from '@/components/SimpleLayout'
 
 import logoShaders from '@/images/logos/shaders.svg'
 import logoFreezeTag from '@/images/logos/freezetag.svg'
+import logoPlatter from '@/images/logos/platter.svg'
 import logoPortfolio from '@/images/photos/portfolio.jpg'
 
 import { LinkIcon } from 'lucide-react'
@@ -33,6 +34,17 @@ const projects: Project[] = [
     },
     logo: logoPortfolio,
     tags: ['TypeScript', 'Next.js', 'Tailwind', 'React'],
+  },
+  {
+    name: 'Platter',
+    description:
+      'A web app for scanning vinyl records into Discogs and tracking what they’re worth and how often they’re played.',
+    link: {
+      href: 'https://platter.tadinada.com',
+      label: 'platter.tadinada.com',
+    },
+    logo: logoPlatter,
+    tags: ['TypeScript', 'React', 'Tailwind'],
   },
   {
     name: 'FreezeTag',
