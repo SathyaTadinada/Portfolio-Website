@@ -7,11 +7,7 @@ import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { Popover, Transition } from '@headlessui/react'
 import clsx from 'clsx'
-import {
-  Sun as SunIcon,
-  MoonStar as MoonIcon,
-  Monitor as MonitorIcon,
-} from 'lucide-react'
+import { Sun as SunIcon, MoonStar as MoonIcon } from 'lucide-react'
 
 import { Container } from '@/components/Container'
 import avatarImage from '@/images/avatar.webp'
@@ -171,12 +167,6 @@ function DesktopNavigation(props: React.ComponentPropsWithoutRef<'nav'>) {
   )
 }
 
-const THEME_CYCLE: Record<string, string> = {
-  light: 'dark',
-  dark: 'system',
-  system: 'light',
-}
-
 const THEME_LABELS: Record<string, string> = {
   light: 'Light',
   dark: 'Dark',
@@ -184,7 +174,7 @@ const THEME_LABELS: Record<string, string> = {
 }
 
 function ThemeToggle() {
-  let { theme, setTheme } = useTheme()
+  let { theme, systemTheme, setTheme } = useTheme()
   let [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -192,7 +182,17 @@ function ThemeToggle() {
   }, [])
 
   let currentTheme = mounted ? (theme ?? 'system') : 'light'
-  let nextTheme = THEME_CYCLE[currentTheme] ?? 'system'
+
+  // from auto, go to the opposite of the device first so every click from it
+  // visibly changes the page
+  let deviceTheme = systemTheme ?? 'light'
+  let oppositeTheme = deviceTheme === 'dark' ? 'light' : 'dark'
+  let nextTheme =
+    currentTheme === 'system'
+      ? oppositeTheme
+      : currentTheme === oppositeTheme
+        ? deviceTheme
+        : 'system'
 
   let currentLabel = THEME_LABELS[currentTheme] ?? 'System'
   let nextLabel = THEME_LABELS[nextTheme] ?? 'System'
@@ -205,15 +205,18 @@ function ThemeToggle() {
       className="group rounded-full bg-white/90 px-3 py-2 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur transition dark:bg-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
       onClick={() => setTheme(nextTheme)}
     >
-      {currentTheme === 'light' && (
-        <SunIcon className="h-6 w-6 fill-blue-50 stroke-blue-500 transition group-hover:fill-blue-50 group-hover:stroke-blue-700" />
-      )}
-      {currentTheme === 'dark' && (
-        <MoonIcon className="h-6 w-6 fill-zinc-700 stroke-blue-400 transition group-hover:stroke-blue-300" />
-      )}
-      {currentTheme === 'system' && (
-        <MonitorIcon className="h-6 w-6 fill-blue-50 stroke-blue-500 transition group-hover:fill-blue-50 group-hover:stroke-blue-700 dark:fill-zinc-700 dark:stroke-blue-400 dark:group-hover:fill-zinc-700 dark:group-hover:stroke-blue-300" />
-      )}
+      <span className="relative block">
+        <SunIcon className="h-6 w-6 fill-blue-50 stroke-blue-500 transition group-hover:stroke-blue-700 dark:hidden" />
+        <MoonIcon className="hidden h-6 w-6 fill-zinc-700 stroke-blue-400 transition group-hover:stroke-blue-300 dark:block" />
+        {currentTheme === 'system' && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1.5 -bottom-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-blue-500 text-[0.5625rem] leading-none font-bold text-white ring-2 ring-white dark:bg-blue-400 dark:text-zinc-900 dark:ring-zinc-800"
+          >
+            A
+          </span>
+        )}
+      </span>
     </button>
   )
 }
