@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import portraitImage from '@/images/portrait.jpg'
+import portraitImage from '@/images/portrait.webp'
 
 import { Container } from '@/components/Container'
 import { education } from '@/data/education'

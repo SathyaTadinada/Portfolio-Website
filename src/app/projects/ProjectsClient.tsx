@@ -11,7 +11,7 @@ import { SimpleLayout } from '@/components/SimpleLayout'
 import logoShaders from '@/images/logos/shaders.svg'
 import logoFreezeTag from '@/images/logos/freezetag.svg'
 import logoPlatter from '@/images/logos/platter.svg'
-import logoPortfolio from '@/images/photos/portfolio.jpg'
+import logoPortfolio from '@/images/photos/portfolio.webp'
 
 import { LinkIcon } from 'lucide-react'
 
