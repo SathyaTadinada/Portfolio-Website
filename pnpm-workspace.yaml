@@ -1,3 +1,9 @@
 allowBuilds:
   sharp: true
   unrs-resolver: true
+overrides:
+  # cheerio 1.2.0 still asks for the older majors
+  css-what: ^8.1.0
+  parse5: ^8.1.1
+  # pinned to 6.0.10 by the typography plugin
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
